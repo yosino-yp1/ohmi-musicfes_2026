@@ -1,0 +1,423 @@
+#main {
+  margin-top: 100px;
+  /* 1279px 以下 */
+}
+
+// @media (min-width: 1280px) {
+//   #main {
+//     margin-top: 180px;
+//     /* 1280px 以上 */
+//   }
+// }
+
+// ============================================================
+// Page Title（タイトルセクション）
+// ============================================================
+.page-header {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+
+  /* --------------------------------------------------------
+      高さと余白の定義
+  -------------------------------------------------------- */
+  --title-bg-height: 248px;
+
+  @media (min-width: 834px) {
+    --title-bg-height: calc(248px + (250 - 248) * ((100vw - 834px) / (1280 - 834)));
+  }
+
+  @media (min-width: 1280px) {
+    --title-bg-height: calc(250px + (288 - 250) * ((100vw - 1280px) / (1920 - 1280)));
+  }
+
+  @media (min-width: 1920px) {
+    --title-bg-height: 288px;
+  }
+
+  /* --------------------------------------------------------
+      上の余白（ヘッダーめり込み分）※新仕様
+      〜768px：44px
+      768〜834px：44px→48px
+      834〜1279px：48px→79px
+      1280〜1920px：78px→97px
+      1920px〜：97px
+  -------------------------------------------------------- */
+
+  /* ～768px */
+  --header-overlap: 44px;
+
+  /* 768px〜834px：44→48 */
+  @media (min-width: 768px) {
+    --header-overlap: calc(44px + (48 - 44) * ((100vw - 768px) / (834 - 768)));
+  }
+
+  /* 834px〜1279px：48→79 */
+  @media (min-width: 834px) {
+    --header-overlap: calc(48px + (79 - 48) * ((100vw - 834px) / (1279 - 834)));
+  }
+
+  /* 1280px〜1920px：78→97 */
+  @media (min-width: 1280px) {
+    --header-overlap: calc(78px + (97 - 78) * ((100vw - 1280px) / (1920 - 1280)));
+  }
+
+  /* 1920px〜：97px */
+  @media (min-width: 1920px) {
+    --header-overlap: 97px;
+  }
+
+  // 通常時（タイトルあり）の余白
+  padding-top: var(--header-overlap);
+
+  // タイトルなし（is-empty）の時
+  &.is-empty {
+    --title-bg-height: 48px !important;
+    padding-top: 0 !important;
+  }
+
+  /* --------------------------------------------------------
+      ② 背景画像エリア（触らず変えないabsolute仕様）
+  -------------------------------------------------------- */
+  &__bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: max(var(--space-outer), calc(50% - (var(--width-1920) / 2) + var(--space-outer)));
+    height: var(--title-bg-height);
+    background-image: url('../images/common/page-title__bg.png');
+    background-size: cover;
+    background-position: left top;
+    background-repeat: no-repeat;
+    border-top-left-radius: 16px;
+    border-bottom-left-radius: 16px;
+    z-index: 2; // ナビ背景の上に重ねる
+  }
+
+  /* --------------------------------------------------------
+      ③ タイトルの文字が入る部分
+  -------------------------------------------------------- */
+  &__container {
+    position: relative;
+    z-index: 3;
+    margin-inline: auto;
+    width: 100%;
+    height: calc(var(--title-bg-height) - var(--header-overlap));
+
+    @media (max-width: 833px) {
+      padding-left: calc(var(--space-outer) + var(--space-outer) + var(--space-inner-b));
+    }
+
+    .page-header.is-empty & {
+      height: 48px !important;
+    }
+  }
+
+  &__heading {
+    color: var(--color-white);
+  }
+
+  // ラベルと親ページタイトルを内包する横並びのコンテナ
+  &__meta {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px; // タイトル（heading）との適切な余白（必要に応じて調整してください）
+  }
+
+  // SERVICE などの英語ラベル
+  &__label {
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
+    font-family: 'Lato', sans-serif;
+    font-weight: 500; // medium
+    line-height: 1;
+
+    // フォントサイズ可変指定 (1280px以上: 16px / 834px〜1279px: 13px→16px / 834px以下: 13px)
+    font-size: clamp(0.8125rem, calc(0.8125rem + (16 - 13) * ((100vw - 52.125rem) / (79.9375 - 52.125))), 1rem);
+
+    // 前方に配置する円形のアイコン
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background-color: #f66e43;
+      border-radius: 50%;
+      margin-right: 9px;
+      flex-shrink: 0;
+    }
+  }
+
+  // ラベルと親タイトルの間の区切り線（親タイトルが非表示でも常時表示）
+  &__meta-divider {
+    display: block;
+    width: 22px;
+    height: 1px;
+    background-color: #ffffff;
+    margin-inline: 15px;
+    flex-shrink: 0;
+  }
+
+  // 表示中ページの親ページ名（子ページである場合のみ出力される）
+  &__parent-title {
+    color: #ffffff;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 500; // medium
+    line-height: 1;
+
+    // フォントサイズ可変指定 (1280px以上: 15px / 834px〜1279px: 13px→15px / 834px以下: 13px)
+    font-size: clamp(0.8125rem, calc(0.8125rem + (15 - 13) * ((100vw - 52.125rem) / (79.9375 - 52.125))), 0.9375rem);
+  }
+
+  &__heading {
+    display: block; // 改行して表示
+    margin-top: 16px; // 上の行（page-header__meta等）との余白
+    color: #fff; // 文字色：白
+    font-family: "IBM Plex Sans JP", sans-serif; // フォントファミリー
+    font-weight: 400; // 文字の太さ：regular
+    line-height: 1.3; // 視認性・デザインに合わせた適切な行高（必要に応じて調整してください）
+
+    // 1920px〜 ： 52px 固定
+    font-size: 52px;
+
+    // 1280px 〜 1920px の間 ： 41px → 52px へシームレスに可変
+    @media (max-width: 1919px) {
+      font-size: clamp(41px, calc(41px + (52 - 41) * (100vw - 1280px) / (1920 - 1280)), 52px);
+    }
+
+    // 834px 〜 1279px の間 ： 38px → 41px へシームレスに可変
+    @media (max-width: 1279px) {
+      font-size: clamp(38px, calc(38px + (41 - 38) * (100vw - 834px) / (1280 - 834)), 41px);
+    }
+
+    // 768px 〜 834px の間 ： 32px → 38px へシームレスに可変
+    @media (max-width: 833px) {
+      font-size: clamp(32px, calc(32px + (38 - 32) * (100vw - 768px) / (834 - 768)), 38px);
+    }
+
+    // 〜768px ： 32px 固定
+    @media (max-width: 768px) {
+      font-size: 32px;
+    }
+  }
+
+  /* --------------------------------------------------------
+      ④・⑤ ナビゲーションエリア
+  -------------------------------------------------------- */
+  &__nav-wrapper {
+    position: relative;
+    width: 100%;
+    z-index: 1;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+
+    // タイトル画像に対して16px上に潜り込ませる
+    transform: translateY(-16px);
+    margin-bottom: -16px;
+
+    // ★【大修正：新アプローチ】
+    // 従来の「後ろから前へ（~）」の判定がHTML構造上不可能だったため、
+    // 親要素（__nav-wrapper）に『中に空のコンテナ（:has）がある時』という最新ルールを指定。
+    // これにより、HTMLの並び順に依存せず100%確実にナビ無しを検知できます。
+    &:has(.page-header__nav-container:empty) {
+      // ナビが空の時は、ラッパー自体の高さを32pxに完全固定します
+      height: 32px !important;
+    }
+  }
+
+  // ④ ナビゲーションの背景レイヤー
+  &__nav-bg {
+    position: absolute;
+    top: 0;
+    bottom: 0; // 通常時（ナビあり）はラッパーの底（100%）まで自動で伸びる
+    right: 0;
+    left: max(var(--space-outer), calc(50% - (var(--width-1920) / 2) + var(--space-outer)));
+    background-color: var(--color-surface-muted);
+    border-bottom-left-radius: 16px;
+    z-index: -1;
+    height: auto;
+
+    // ★ナビなし時：上の親要素で高さを32pxに固定しているため、自動的に高さ32pxになります。
+    // 16px潜り込んでいるので、はみ出た16pxが完璧に「帯」として下に露出します。
+  }
+
+  // ⑤ ④の上にかぶさる装飾レイヤー
+  &__nav-overlap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background-color: var(--color-bg);
+    border-top-right-radius: 16px;
+    z-index: -1;
+    height: auto;
+  }
+
+  // ナビゲーションのコンテンツ枠（横幅B）
+  &__nav-container {
+    margin-inline: auto;
+    position: relative;
+    z-index: 3;
+    margin-top: 0 !important;
+
+    // ナビに文字がある時
+    &:not(:empty) {
+      padding-top: 16px !important;
+      padding-bottom: 16px !important;
+    }
+
+    // 空の時は完全に高さを0にして存在を消す
+    &:empty {
+      height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      display: block !important;
+    }
+  }
+
+  // ============================================================
+  // ⑥ 手数料・書式・よくある質問 カスタムリンク（page-header__custom-links）
+  // ============================================================
+  // ============================================================
+  // ⑥ 手数料・書式・よくある質問 カスタムリンク（page-header__custom-links）
+  // ============================================================
+  &__custom-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    // PC：通常フロー内でflex-end（右寄せ）配置
+    width: fit-content;
+    margin-inline-start: auto;
+    z-index: 4;
+
+    // フォントサイズ・高さの可変トークン（834px〜768pxで滑らかに変化）
+    --custom-links-height: 78px;
+    --custom-links-font-size: 14px;
+
+    @media (max-width: 834px) {
+      --custom-links-height: clamp(58px, calc(58px + (78 - 58) * ((100vw - 768px) / (834 - 768))), 78px);
+      --custom-links-font-size: clamp(13px, calc(13px + (14 - 13) * ((100vw - 768px) / (834 - 768))), 14px);
+    }
+
+    @media (max-width: 768px) {
+      --custom-links-height: 58px;
+      --custom-links-font-size: 13px;
+    }
+
+    // ------------------------------------------------------------
+    // 1279px以下：page-header__bg の下端に右寄せで密着
+    // ------------------------------------------------------------
+    @media (max-width: 1279px) {
+      gap: 0;
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      margin-inline-start: 0;
+      width: min(90%, 438px);
+      background-color: #fff;
+      border-radius: 16px 0 0 0;
+      overflow: hidden;
+
+    }
+  }
+
+  &__custom-links-item {
+    flex: 0 0 auto;
+
+    @media (max-width: 1279px) {
+      flex: 1 1 0;
+      min-width: 0;
+
+      &:not(:last-child) {
+        border-right: 1px solid #D1DDE6;
+      }
+    }
+  }
+
+  &__custom-links-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 45px;
+    padding-inline: 32px;
+    border-radius: var(--radius-full);
+    background-color: #fff;
+    color: #1D4254;
+    font-size: 15px;
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+    transition: background-color var(--transition-base), color var(--transition-base);
+
+    // PCのみhoverあり
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: #39515D;
+        color: #fff;
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 1279px以下：縦積みレイアウト（アイコン上・文字下）
+    // ------------------------------------------------------------
+    @media (max-width: 1279px) {
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      height: var(--custom-links-height);
+      padding-inline: 0;
+      border-radius: 0;
+      font-size: var(--custom-links-font-size);
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
+  &__custom-links-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  &__custom-links-text {
+    line-height: 1.2;
+  }
+
+  &__custom-links-text-optional {
+    @media (max-width: 1279px) {
+      display: none;
+    }
+  }
+
+}
+
+.section {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  padding: 2em 0;
+}
+
+.section::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  width: 38px;
+  height: 38px;
+
+  /* 白い角丸の外側をグレーにするための trick */
+  background:
+    radial-gradient(circle at 0% 100%, transparent 0 38px, var(--color-surface-muted) 38px);
+  /* ↑ 左下を中心にした円 → 白い角丸の欠け部分だけグレーになる */
+
+  /* 白い角丸の形を作る */
+  border-bottom-left-radius: 38px;
+  background-color: #fff;
+}

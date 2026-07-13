@@ -1,0 +1,448 @@
+/* ==========================================================================
+   Header
+   ヘッダー全体のレイアウト・スクロール追従スタイル
+   ※ _base.scss は変更禁止。トークンは参照のみ。
+   ========================================================================== */
+
+// ヘッダーの高さ（ロゴ側／固定ナビ側で共通利用）
+$header-height: clamp(4.5rem, 4.1rem + 1.5vw, 5.5rem); // 約 88px 前後（1920px時）
+$header-height-sp: 63px;
+
+.header {
+  // ①ロゴ（.header__inner）は通常フローのまま追従させない
+  //  ②ナビ＋ハンバーガー（.header__nav-fixed）だけを position:fixed で追従させる
+  position: relative;
+  width: 100%;
+  z-index: var(--z-index-base);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    height: $header-height;
+    padding-inline: var(--space-outer);
+    background-color: var(--color-role-site-back);
+
+    @media screen and (max-width: 768px) {
+      height: $header-height-sp;
+    }
+  }
+
+  /* ロゴ：追従しない（ページ内の通常フローに配置） */
+  &__logo {
+    margin: 0;
+    flex-shrink: 0;
+    z-index: 99999999999999999999999999;
+
+    &-link {
+      display: block;
+      text-decoration: none;
+    }
+
+    &-img {
+      height: clamp(2rem, 1.85rem + 0.6vw, 2.375rem);
+      width: auto;
+      transition: height var(--transition-base);
+
+      @media screen and (max-width: 768px) {
+        height: 1.75rem;
+      }
+    }
+  }
+
+  /* ==========================================================================
+     ナビ＋ハンバーガー：ここだけスクロールに合わせて常時追従（固定）
+     ========================================================================== */
+  &__nav-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 0;
+    transition: box-shadow var(--transition-base), background-color var(--transition-base);
+  }
+
+  &__nav-fixed-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: $header-height;
+    padding-inline: var(--space-outer);
+
+    @media screen and (max-width: 768px) {
+      height: $header-height-sp;
+    }
+  }
+
+  
+  
+
+  /* ==========================================================================
+     PC専用：常設ナビ＋チケットボタン（768px以下では非表示。ハンバーガーに集約）
+     ========================================================================== */
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+
+    @media screen and (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__nav-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  &__nav-link {
+    position: relative;
+    display: inline-block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-normal);
+    color: var(--color-role-text);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    padding-block: var(--space-xxs);
+    transition: color var(--transition-base);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1px;
+      background-color: var(--color-role-text);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--transition-base);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        &::after {
+          transform: scaleX(1);
+          transform-origin: left;
+        }
+      }
+    }
+  }
+
+  &__ticket-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    padding-inline: var(--space-md);
+    border: 1px solid var(--color-role-text);
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-normal);
+    color: var(--color-role-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--transition-base), color var(--transition-base);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--color-role-text);
+        color: var(--color-role-site-back);
+      }
+    }
+  }
+
+  /* ==========================================================================
+     ハンバーガーメニュー（PC／SP共通。開閉で3本線 → ×に変形）
+     ========================================================================== */
+  &__hamburger {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin-left: var(--space-lg);
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 1; // メニュー展開時も常に手前で操作できるように
+
+    @media screen and (max-width: 768px) {
+      margin-left: var(--space-sm);
+    }
+
+    &-line {
+      display: block;
+      width: 24px;
+      height: 1px;
+      background-color: var(--color-role-text);
+      transition: transform var(--transition-base), opacity var(--transition-base);
+    }
+
+    &.is-active {
+      .header__hamburger-line {
+        &:nth-child(1) {
+          transform: translateY(7px) rotate(45deg);
+        }
+
+        &:nth-child(2) {
+          opacity: 0;
+        }
+
+        &:nth-child(3) {
+          transform: translateY(-7px) rotate(-45deg);
+        }
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   Global Navigation Panel (.nav)
+   ハンバーガー展開時の全画面メニュー（PC_menu.png／SP_menu.png準拠）
+   PC：左にビジュアル／右に2カラムリンク一覧＋お問い合わせ
+   SP：1カラムリンク一覧＋SNS＋お問い合わせ
+   ========================================================================== */
+.nav {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: var(--color-role-back-2);
+  z-index: var(--z-index-overlay);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity var(--transition-base), visibility var(--transition-base), transform var(--transition-base);
+
+  // JS（common.js）が #js-nav に付与する想定のクラス
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  &__inner {
+    display: flex;
+    min-height: 100%;
+
+    @media screen and (max-width: 768px) {
+      flex-direction: column;
+      padding-top: $header-height-sp;
+    }
+  }
+
+  /* ==========================================================================
+     PC専用：左側ビジュアル（SPでは非表示）
+     ========================================================================== */
+  &__visual {
+    position: relative;
+    flex: 0 0 30%;
+    background-color: var(--color-neutral-900);
+    overflow: hidden;
+
+    @media screen and (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__visual-logo {
+    position: absolute;
+    top: var(--space-lg);
+    left: var(--space-lg);
+    z-index: 1;
+
+    img {
+      height: 1.75rem;
+      width: auto;
+      filter: brightness(0) invert(1); // 暗い背景に合わせて白反転
+    }
+  }
+
+  &__visual-img {
+    width: 100%;
+    height: 100%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.6;
+    }
+  }
+
+  /* ==========================================================================
+     右側（SPでは全体）：リンク一覧・SNS・お問い合わせ
+     ========================================================================== */
+  &__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-3xl) var(--space-2xl);
+
+    @media screen and (max-width: 768px) {
+      padding: var(--space-lg) var(--space-outer) var(--space-3xl);
+    }
+  }
+
+  /* リンク一覧：PCは2カラム（列方向に流し込み）／SPは1カラム縦積み */
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-template-rows: repeat(6, auto);
+    column-gap: var(--space-3xl);
+    row-gap: var(--space-lg);
+
+    @media screen and (max-width: 768px) {
+      grid-template-columns: 1fr;
+      grid-auto-flow: row;
+      grid-template-rows: none;
+      row-gap: 0;
+      border-top: 1px solid var(--color-role-line-2);
+    }
+  }
+
+  &__item {
+    // SP／Tablet専用：トップページへのリンク（PCでは非表示）
+    &--top {
+      display: none;
+
+      @media screen and (max-width: 768px) {
+        display: block;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      border-bottom: 1px solid var(--color-role-line-2);
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    text-decoration: none;
+    color: var(--color-role-text-heading);
+    transition: opacity var(--transition-base);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        opacity: 0.6;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      justify-content: space-between;
+      padding-block: var(--space-md);
+    }
+  }
+
+  &__link-en {
+    font-family: var(--font-en);
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    line-height: var(--leading-tight);
+  }
+
+  &__link-ja {
+    font-size: var(--font-size-xs);
+    color: var(--color-role-text-secondary);
+    white-space: nowrap;
+  }
+
+  /* SNS：SP／Tablet専用（PCはヘッダー外の常設アイコンと重複するため非表示） */
+  &__sns {
+    display: none;
+
+    @media screen and (max-width: 768px) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-lg);
+      margin-block: var(--space-2xl) var(--space-xl);
+    }
+  }
+
+  &__sns-link {
+    display: block;
+    width: 24px;
+    height: 24px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+
+    // アイコン画像は theme/assets/images/common/ 配下に用意して差し替えてください
+    &--x {
+      background-image: url("../images/common/icon-x.svg");
+    }
+
+    &--instagram {
+      background-image: url("../images/common/icon-instagram.svg");
+    }
+
+    &--youtube {
+      background-image: url("../images/common/icon-youtube.svg");
+    }
+  }
+
+  /* お問い合わせ・フッターリンク */
+  &__foot {
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-2xl);
+    border-top: 1px solid var(--color-role-line-2);
+
+    @media screen and (max-width: 768px) {
+      margin-top: var(--space-xl);
+    }
+  }
+
+  &__foot-title {
+    font-size: var(--font-size-sm);
+    font-weight: var(--weight-bold);
+    color: var(--color-role-text-heading);
+    margin-bottom: var(--space-sm);
+  }
+
+  &__foot-text {
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-base);
+    color: var(--color-role-text);
+  }
+
+  &__foot-links {
+    display: flex;
+    gap: var(--space-lg);
+    margin-top: var(--space-xl);
+
+    @media screen and (max-width: 768px) {
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+  }
+
+  &__foot-link {
+    font-size: var(--font-size-xs);
+    color: var(--color-role-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--color-role-text-secondary);
+      }
+    }
+  }
+}
+
+/* メニュー展開中は背面スクロールを止める（common.js が body.is-open を付与する想定） */
+body.is-open {
+  overflow: hidden;
+}

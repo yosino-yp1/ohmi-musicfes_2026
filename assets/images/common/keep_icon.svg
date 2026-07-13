@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="14" height="14" viewBox="0 0 14 14">
+  <defs>
+    <clipPath id="clip-path">
+      <rect id="長方形_3768" data-name="長方形 3768" width="14" height="14" fill="#1d4254"/>
+    </clipPath>
+  </defs>
+  <g id="グループ_7955" data-name="グループ 7955" clip-path="url(#clip-path)">
+    <path id="パス_26935" data-name="パス 26935" d="M.2,55.28h0a.7.7,0,0,1,0-.987l5.627-5.627a.7.7,0,0,1,.987.987L1.191,55.28a.7.7,0,0,1-.987,0" transform="translate(0 -41.484)" fill="#1d4254"/>
+    <path id="パス_26936" data-name="パス 26936" d="M36.558,15.527,32.826,11.8l5.421-4.454,2.765,2.765Z" transform="translate(-28.223 -6.129)" fill="#1d4254"/>
+    <path id="パス_26937" data-name="パス 26937" d="M14.625,31.234a5.227,5.227,0,0,0-7.071-.3.4.4,0,0,0-.026.591l6.8,6.8a.4.4,0,0,0,.591-.026,5.227,5.227,0,0,0-.3-7.071" transform="translate(-6.372 -25.356)" fill="#1d4254"/>
+    <path id="パス_26938" data-name="パス 26938" d="M67.436,4.52,64.573,1.657A.97.97,0,1,1,65.945.285l2.863,2.863A.97.97,0,0,1,67.436,4.52" transform="translate(-55.274 0.182)" fill="#1d4254"/>
+  </g>
+</svg>

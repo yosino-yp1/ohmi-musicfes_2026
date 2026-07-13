@@ -1,0 +1,944 @@
+// ============================================================
+//
+//   _base.scss
+//   Web制作 コーディングフォーマット（最適化版）
+//
+//   ■ 構成レイヤー（読み込み順）
+//     1. TOKENS       — CSS変数（Figma token と 1:1 対応、余白・幅設計統合）
+//                       1-A レイアウト / 1-B 余白(spacing) / 1-C タイポグラフィ /
+//                       1-D 色(brand・gray・neutral・primaryロール) / 1-E 角丸(radius) /
+//                       1-F トランジション / 1-G z-index / 1-H サイズ(size)
+//     2. RESET        — リセット & ベーススタイル
+//     3. GLOBAL       — body / html / メディア要素
+//     4. LAYOUT       — コンテナ / グリッドカラム
+//     5. COMPONENTS   — 再利用 UI パーツ（リンク / アイコン / フォント）
+//     6. UTILITIES    — 単機能クラス（spacing / typography / color / 絞り込み幅）
+//
+// ============================================================
+
+
+// ============================================================
+// [LAYER 1] TOKENS — CSS カスタムプロパティ（Design Token）
+// ============================================================
+
+// ==  1-A. Layout Tokens (レイアウト・可変余白設計統合) ==========
+:root {
+  /* ------------------------------------------------------------------------
+     1-A-1: 最外枠マージン (--space-outer)
+     - 1920px 〜 834px : 24px 固定
+     - 834px 〜 768px  : 24px から 10px へ徐々に縮小（可変区間）
+     - 768px 以下      : 10px 固定
+  ------------------------------------------------------------------------ */
+  --space-outer: 24px;
+
+  /* ------------------------------------------------------------------------
+     1-A-2: コンテンツ幅Bの左右余白 (--space-inner-b)
+     - 1920px 〜 1280px : 72px から 40px へ徐々に縮小（可変区間）
+     - 1280px 〜 834px  : 40px 固定
+     - 834px 〜 768px   : 40px から 10px へ徐々に縮小（可変区間）
+     - 768px 以下       : 10px 固定
+  ------------------------------------------------------------------------ */
+  --space-inner-b: clamp(40px, calc(40px + (72 - 40) * ((100vw - 1280px) / (1920 - 1280))), 72px);
+
+  /* ------------------------------------------------------------------------
+     1-A-3: コンテンツ最大幅定義（通過点ベース）
+  ------------------------------------------------------------------------ */
+  --width-1920: 1920px;
+  --container-max-width-a: 1872px; // 幅A: 最外枠マージンのみ（1920px時）
+  --container-max-width-b: 1728px; // 幅B: 標準コンテンツ幅（1920px時）
+  --container-max-width-c: 1536px; // 幅C: 1カラム用（縮小時はBに同期）
+  --container-max-width-d: 1344px; // 幅D: 1カラム狭め（縮小時はBに同期）
+
+  /* ------------------------------------------------------------------------
+     2カラムレイアウト用 (1920px 〜 1280px で可変)
+     ※ ナビゲーション幅とカラム間の余白をシームレスに可変させます
+  ------------------------------------------------------------------------ */
+  // ナビ幅: 1920pxで200px 〜 1280pxで180px
+  --twocolumn-nav-width: clamp(180px, 3.125vw + 140px, 200px);
+
+  // カラム間余白: 1920pxで184px 〜 1280pxで64px
+  --twocolumn-gap: clamp(64px, 18.75vw - 176px, 184px);
+
+  // 古い定義との互換性用
+  --width-max: 2560px;
+  --width-min: 320px;
+}
+
+// PCファーストによる上書き（ブレイクポイント制御）
+@media (max-width: 1280px) {
+  :root {
+    --space-inner-b: 40px;
+  }
+}
+
+@media (max-width: 834px) {
+  :root {
+    --space-outer: clamp(10px, calc(10px + (24 - 10) * ((100vw - 768px) / (834 - 768))), 24px);
+    --space-inner-b: clamp(10px, calc(10px + (40 - 10) * ((100vw - 768px) / (834 - 768))), 40px);
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --space-outer: 10px;
+    --space-inner-b: 10px;
+  }
+}
+
+
+// ==  1-B. Spacing Tokens  =================================
+
+// 1-B-1: Figma変数 spacing/* をそのまま反映したプリミティブ値
+:root {
+  --spacing-0: 0px;    // Figma: spacing/0
+  --spacing-3xs: 2px;  // Figma: spacing/3xs
+  --spacing-2xs: 4px;  // Figma: spacing/2xs
+  --spacing-xs: 8px;   // Figma: spacing/xs
+  --spacing-sm: 12px;  // Figma: spacing/sm
+  --spacing-md: 16px;  // Figma: spacing/md
+  --spacing-lg: 24px;  // Figma: spacing/lg
+  --spacing-xl: 32px;  // Figma: spacing/xl
+  --spacing-2xl: 48px; // Figma: spacing/2xl
+  --spacing-3xl: 64px; // Figma: spacing/3xl
+  --spacing-4xl: 96px; // Figma: spacing/4xl
+  --spacing-5xl: 128px; // Figma: spacing/5xl
+  --spacing-6xl: 160px; // Figma: spacing/6xl
+  --spacing-7xl: 192px; // Figma: spacing/7xl
+  --spacing-8xl: 256px; // Figma: spacing/8xl
+  --spacing-9xl: 384px; // Figma: spacing/9xl
+  --spacing-10xl: 448px; // Figma: spacing/10xl
+}
+
+// 1-B-2: 既存のレイアウト用余白スケール
+// ※ Figmaの spacing/* と値が一致するものは var() で直接参照させています。
+//   （--space-sm, --space-lg, --space-3xl は Figma側に一致する段階がないため元の値を維持）
+:root {
+  --space-base: clamp(1.5rem, 5vw, 3rem);
+  --space-xxs: var(--spacing-2xs); // 4px = Figma: spacing/2xs
+  --space-xs: var(--spacing-xs);   // 8px = Figma: spacing/xs
+  --space-sm: 1rem;                // 16px（Figma上は spacing/md に相当。既存スケール名を維持）
+  --space-md: var(--spacing-lg);   // 24px = Figma: spacing/lg
+  --space-lg: 2.5rem;              // 40px（Figmaスケールに一致なし）
+  --space-xl: var(--spacing-3xl);  // 64px = Figma: spacing/3xl
+  --space-2xl: var(--spacing-4xl); // 96px = Figma: spacing/4xl
+  --space-3xl: 9rem;               // 144px（Figmaスケールに一致なし）
+  --space-4xl: var(--spacing-4xl); // 96px = Figma: spacing/4xl
+
+  --space-x2: calc(var(--space-base) * 2);
+  --space-x3: calc(var(--space-base) * 3);
+  --space-x4: calc(var(--space-base) * 4);
+  --space-half: calc(var(--space-base) / 2);
+  --space-quarter: calc(var(--space-base) / 4);
+}
+
+
+// ==  1-C. Typography Tokens  ==============================
+:root {
+  /* ベースとなるフォントサイズ設定（AAA対応）
+     ユーザーのブラウザ設定（1rem = 16px基準）を維持するため、rem単位で可変計算を行っています。
+  */
+  --font-size-base: 1rem;
+  /* デフォルト（16px相当） */
+}
+
+/* 768px未満：15px相当で固定 */
+@media (max-width: 767.98px) {
+  :root {
+    --font-size-base: 0.9375rem;
+    /* 15px */
+  }
+}
+
+/* 768px 〜 834px：15px相当〜16px相当へクランプ */
+@media (min-width: 768px) and (max-width: 834px) {
+  :root {
+    /* 最小: 15px (0.9375rem)
+       最大: 16px (1rem)
+       推奨値の計算式: 0.212rem + 1.515vw
+    */
+    --font-size-base: clamp(0.9375rem, 0.212rem + 1.515vw, 1rem);
+  }
+}
+
+/* 834px 〜 1280px：16px相当で固定 */
+@media (min-width: 834.02px) and (max-width: 1279.98px) {
+  :root {
+    --font-size-base: 1rem;
+    /* 16px */
+  }
+}
+
+/* 1280px 〜 1920px：16px相当〜18px相当へクランプ */
+@media (min-width: 1280px) and (max-width: 1920px) {
+  :root {
+    /* 最小: 16px (1rem)
+       最大: 18px (1.125rem)
+       推奨値の計算式: 0.75rem + 0.3125vw
+    */
+    --font-size-base: clamp(1rem, 0.75rem + 0.3125vw, 1.125rem);
+  }
+}
+
+/* 1920px以上：18px相当で固定 */
+@media (min-width: 1920.02px) {
+  :root {
+    --font-size-base: 1.125rem;
+    /* 18px */
+  }
+}
+
+:root {
+  --font-size-xs: calc(var(--font-size-base) - 0.25rem);
+  --font-size-sm: calc(var(--font-size-base) - 0.125rem);
+  --font-size-md: var(--font-size-base);
+  --font-size-lg: calc(var(--font-size-base) + 0.125rem);
+  --font-size-xl: calc(var(--font-size-base) + 0.375rem);
+
+  --leading-tight: 1.2;
+  --leading-base: 1.6;
+  --leading-loose: 2;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  --font-body: "Zen Kaku Gothic Antique", sans-serif;
+  --font-display: "Zen Kaku Gothic Antique", sans-serif;
+  --font-jp: "Zen Kaku Gothic Antique", sans-serif;
+  --font-en: "Cormorant Infant", sans-serif;
+}
+
+
+// ==  1-D. Color Tokens  ===================================
+
+// 1-D-1: Figma変数 color/brand/* プリミティブスケール
+:root {
+  --color-brand-50: #faf9f4;
+  --color-brand-100: #f4f1e5;
+  --color-brand-200: #e8e2c9;
+  --color-brand-300: #dbd2ac;
+  --color-brand-400: #cfc390;
+  --color-brand-500: #beae69;
+  --color-brand-600: #a79548;
+  --color-brand-700: #807237;
+  --color-brand-800: #584f26;
+  --color-brand-900: #312c15;
+  --color-brand-950: #1e1a0d;
+}
+
+// 1-D-2: Figma変数 color/gray/* プリミティブスケール
+:root {
+  --color-gray-00: #ffffff;
+  --color-gray-25: #f6f9fd;
+  --color-gray-50: #edf2fa;
+  --color-gray-100: #e1e7ef;
+  --color-gray-200: #cdd4dd;
+  --color-gray-300: #b6bdc7;
+  --color-gray-400: #9ca3ae;
+  --color-gray-500: #808893;
+  --color-gray-600: #6f7781;
+  --color-gray-700: #5a616a;
+  --color-gray-800: #444951;
+  --color-gray-900: #2d3238;
+  --color-gray-950: #171b20;
+  --color-gray-1000: #040609;
+}
+
+// 1-D-3: Figma変数 color/neutral/* プリミティブスケール
+:root {
+  --color-neutral-00: #ffffff;
+  --color-neutral-25: #f9f9f9;
+  --color-neutral-50: #f2f2f2;
+  --color-neutral-100: #e6e6e6;
+  --color-neutral-200: #cccccc;
+  --color-neutral-300: #b3b3b3;
+  --color-neutral-400: #999999;
+  --color-neutral-500: #808080;
+  --color-neutral-600: #666666;
+  --color-neutral-700: #4d4d4d;
+  --color-neutral-800: #333333;
+  --color-neutral-900: #1a1a1a;
+  --color-neutral-950: #0d0d0d;
+  --color-neutral-1000: #000000;
+}
+
+// 1-D-4: Figma変数 color/primary/* セマンティック（役割）トークン
+// ※ エイリアス（他の変数を参照している値）は元のFigma変数の参照先どおりvar()で接続
+:root {
+  --color-role-primary: var(--color-brand-400);       // Figma: color/primary/primary → color/brand/400
+  --color-role-secondary: var(--color-brand-600);      // Figma: color/primary/secondary → color/brand/600
+  --color-role-accent: #86b4ce;                        // Figma: color/primary/accent
+  --color-role-back-1: var(--color-neutral-50);        // Figma: color/primary/back_1
+  --color-role-back-2: #faf8f2;                        // Figma: color/primary/back_2
+  --color-role-btn: var(--color-neutral-700);          // Figma: color/primary/btn → color/neutral/700
+  --color-role-btn-2: #002f56;                         // Figma: color/primary/btn 2
+  --color-role-caution: #d83134;                       // Figma: color/primary/caution
+  --color-role-green: #50e4c6;                         // Figma: color/primary/green
+  --color-role-lavender: #949cd0;                      // Figma: color/primary/lavender
+  --color-role-line-1: var(--color-neutral-100);       // Figma: color/primary/line_1 → color/neutral/100
+  --color-role-line-2: var(--color-neutral-200);       // Figma: color/primary/line_2 → color/neutral/200
+  --color-role-link-color: #1278aa;                    // Figma: color/primary/link_color
+  --color-role-site-back: var(--color-neutral-25);     // Figma: color/primary/site_back → color/neutral/25
+  --color-role-text: var(--color-neutral-800);         // Figma: color/primary/text → color/neutral/800
+  --color-role-text-heading: var(--color-neutral-900); // Figma: color/primary/text_heading → color/neutral/900
+  --color-role-text-secondary: var(--color-neutral-400); // Figma: color/primary/text_secondary → color/neutral/400
+}
+
+// 1-D-5: 既存の互換用トークン（他ファイルからも参照されているため名称を維持し、上記ロールトークンを参照）
+:root {
+  // Figmaに対応スケールが存在しないため、既存の値を維持（プレースホルダー配色）
+  --color-primary-900: #0d0d1a;
+  --color-primary-700: #1a1a2e;
+  --color-primary-500: #2a2a4a;
+  --color-primary-300: #4a4a7a;
+  --color-primary-100: #c5c5e8;
+
+  --color-secondary-900: #0a0f1e;
+  --color-secondary-700: #16213e;
+  --color-secondary-500: #243158;
+  --color-secondary-300: #3f5282;
+
+  --color-accent-700: #b51818;
+  --color-accent-500: #E52020;
+  --color-accent-300: #f06060;
+  --color-accent-100: #fce4e9;
+
+  --color-surface-light: #ffffff;
+  --color-surface-muted: #eff7fb;
+  --color-surface-dark: #1a1a2e;
+
+  --color-bg: var(--color-role-site-back);   // Figma: color/primary/site_back
+  --color-text: var(--color-role-text);      // Figma: color/primary/text
+  --color-border: var(--color-role-line-2);  // Figma: color/primary/line_2
+  --color-muted: var(--color-role-text-secondary); // Figma: color/primary/text_secondary
+  --color-accent: var(--color-role-accent);  // Figma: color/primary/accent
+  --color-white: var(--color-neutral-00);    // Figma: color/neutral/00
+  --color-surface: #a8a8a8;
+
+  --color-text-muted: var(--color-role-text-secondary); // Figma: color/primary/text_secondary
+  --color-text-on-dark: #ffffff;
+  --color-bg-muted: var(--color-role-back-1); // Figma: color/primary/back_1
+  --color-bg-dark: var(--color-surface-dark);
+  --color-link: var(--color-role-link-color); // Figma: color/primary/link_color
+  --color-link-on-dark: #7eb8f7;
+
+  --color-primary: var(--color-role-primary);     // Figma: color/primary/primary
+  --color-secondary: var(--color-role-secondary); // Figma: color/primary/secondary
+}
+
+
+// ==  1-E. Border Radius Tokens  ===========================
+:root {
+  --radius-0: 0px;    // Figma: radius/0
+  --radius-3xs: 2px;  // Figma: radius/3xs
+  --radius-2xs: 4px;  // Figma: radius/2xs
+  --radius-xs: 8px;   // Figma: radius/xs
+  --radius-sm: 12px;  // Figma: radius/sm
+  --radius-md: 16px;  // Figma: radius/md
+  --radius-lg: 24px;  // Figma: radius/lg
+  --radius-xl: 32px;  // Figma: radius/xl
+  --radius-2xl: 48px; // Figma: radius/2xl
+  --radius-3xl: 64px; // Figma: radius/3xl
+  --radius-4xl: 96px; // Figma: radius/4xl
+  --radius-5xl: 128px; // Figma: radius/5xl
+  --radius-full: 9999px; // Figma: radius/9999
+}
+
+
+// ==  1-F. Transition Tokens  ==============================
+:root {
+  --transition: 0.2s ease;
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.4s ease;
+}
+
+
+// ==  1-G. Z-index Tokens  =================================
+:root {
+  --z-index-base: 1;
+  --z-index-overlay: 100;
+  --z-index-modal: 200;
+  --z-index-toast: 300;
+}
+
+
+// ==  1-H. Size Tokens（Figma: size/*）======================
+/**
+ * アイコン・アバター・固定幅要素など、コンポーネントの寸法指定に使用するトークン。
+ */
+:root {
+  --size-0: 0px;     // Figma: size/0
+  --size-7xs: 8px;   // Figma: size/7xs
+  --size-6xs: 12px;  // Figma: size/6xs
+  --size-5xs: 16px;  // Figma: size/5xs
+  --size-4xs: 24px;  // Figma: size/4xs
+  --size-3xs: 32px;  // Figma: size/3xs
+  --size-2xs: 48px;  // Figma: size/2xs
+  --size-xs: 64px;   // Figma: size/xs
+  --size-sm: 96px;   // Figma: size/sm
+  --size-md: 192px;  // Figma: size/md
+  --size-lg: 240px;  // Figma: size/lg
+  --size-xl: 280px;  // Figma: size/xl
+  --size-2xl: 320px; // Figma: size/2xl
+  --size-3xl: 384px; // Figma: size/3xl
+  --size-4xl: 480px; // Figma: size/4xl
+  --size-5xl: 512px; // Figma: size/5xl
+  --size-6xl: 768px; // Figma: size/6xl
+  --size-7xl: 960px; // Figma: size/7xl
+  --size-8xl: 1024px; // Figma: size/8xl
+  --size-9xl: 1280px; // Figma: size/9xl
+  --size-10xl: 1440px; // Figma: size/10xl
+}
+
+
+// ============================================================
+// [LAYER 2] RESET — ボックスモデル & 余白初期化
+// ============================================================
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+
+// ============================================================
+// [LAYER 3] GLOBAL — html / body / メディア要素
+// ============================================================
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-normal);
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-width: var(--width-min);
+  overflow-x: hidden;
+}
+
+img,
+video,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+
+// ============================================================
+// [LAYER 4] LAYOUT — ページ構造 & サイト共通コンテナ
+// ============================================================
+
+// ==  4-A. ページ骨格エリア  ===================================
+.l-header,
+.l-main,
+.l-footer,
+.l-section {
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+}
+
+// ==  4-B. サイト共通ルートコンテナ (.l-container) =============
+/**
+ * セクション単位（独立した並列構造）で横幅の最大値を制御するクラス。
+ * ※バグを防ぐため、l-container同士の入れ子（ネスト）は禁止。
+ */
+.l-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--space-outer);
+  /* 最外枠マージン */
+  box-sizing: border-box;
+
+  /* パターンA: 最も幅が広いレイアウト (最大 1872px) */
+  &--width-a {
+    max-width: calc(var(--container-max-width-a) + (var(--space-outer) * 2));
+  }
+
+  /* パターンB: 標準のレイアウト (最大 1728px) */
+  &--width-b {
+    max-width: calc(var(--container-max-width-b) + (var(--space-inner-b) * 2) + (var(--space-outer) * 2));
+    padding-inline: calc(var(--space-outer) + var(--space-inner-b));
+  }
+
+  /* パターンC: 1カラム用の少し狭い幅 (最大 1536px) */
+  &--width-c {
+    max-width: min(calc(var(--container-max-width-c) + (var(--space-inner-b) * 2) + (var(--space-outer) * 2)),
+        calc(var(--container-max-width-b) + (var(--space-inner-b) * 2) + (var(--space-outer) * 2)));
+    padding-inline: calc(var(--space-outer) + var(--space-inner-b));
+  }
+
+  /* パターンD: 1カラム用のさらに狭い幅 (最大 1344px) */
+  &--width-d {
+    max-width: min(calc(var(--container-max-width-d) + (var(--space-inner-b) * 2) + (var(--space-outer) * 2)),
+        calc(var(--container-max-width-b) + (var(--space-inner-b) * 2) + (var(--space-outer) * 2)));
+    padding-inline: calc(var(--space-outer) + var(--space-inner-b));
+  }
+}
+
+// 互換性維持のための全幅クラス
+.full-width {
+  width: 100%;
+}
+
+/* ============================================================
+   [LAYER 4] LAYOUT — 2カラムレイアウト
+============================================================ */
+
+.l-twocolumn {
+  display: flex;
+  justify-main: space-between;
+  align-items: flex-start; // stickyを有効にするため必須
+
+  // 1280px?1920px間でシームレスに可変する溝幅
+  gap: clamp(64px, calc(64px + (184 - 64) * ((100vw - 1280px) / (1920 - 1280))), 184px);
+
+  &__nav {
+    position: sticky;
+    top: 180px; // ヘッダー等の高さに合わせて調整してください
+    flex-shrink: 0; // ナビ幅が潰れるのを防ぐ
+
+    // 1280px?1920px間でシームレスに可変するナビ幅
+    width: clamp(180px, calc(180px + (200 - 180) * ((100vw - 1280px) / (1920 - 1280))), 200px);
+  }
+
+  &__main {
+    flex-grow: 1;
+    min-width: 0; // Flexbox内での意図しないコンテンツのはみ出しを防止
+
+    // 1280px?1920px間でシームレスに可変するメインコンテンツ幅
+    width: clamp(908px, calc(908px + (1344 - 908) * ((100vw - 1280px) / (1920 - 1280))), 1344px);
+  }
+
+  // ============================================================
+  // ■ 1279px以下：1カラム表示（ナビがメインの上に単純に積み重ね）
+  // ============================================================
+  @media (max-width: 1279px) {
+    flex-direction: column;
+    gap: 40px; // 縦積み時のナビとメインの間の余白
+
+    &__nav {
+      position: static; // sticky固定を解除
+      width: 100%; // 幅いっぱいに広げる（必要に応じてmax-width等で制限してください）
+    }
+
+    &__main {
+      width: 100%; // 幅いっぱいに広げる
+    }
+  }
+}
+
+// ============================================================
+// 2カラムレイアウト - お知らせ（category.php）専用
+// ============================================================
+.l-twocolumn-news {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  // 1920px時に96px、1280px時に64pxとなるシームレスな可変ギャップ
+  gap: clamp(64px, 5vw, 96px);
+
+  // ② ナビゲーション部分（サイドバー）
+  &__nav {
+    flex-shrink: 0;
+    // 1920px時に288px、1280px時に180pxとなるシームレスな可変幅
+    width: clamp(180px, 16.875vw - 36px, 288px);
+    position: sticky;
+    top: 24px;
+  }
+
+  // ③ コンテンツ部分（メインエリア）
+  &__main {
+    flex-grow: 1;
+    // 1920px時に1344px、1280px時に908pxとなるシームレスな可変幅
+    width: clamp(908px, 68.125vw + 36px, 1344px);
+  }
+
+  // ■ 1279px以下：1カラム表示
+  @media (max-width: 1279px) {
+    flex-direction: column;
+    gap: 40px;
+    max-width: var(--container-max-width-b);
+    margin-inline: auto;
+
+    &__nav,
+    &__main {
+      width: 100%;
+      position: static; // stickyの解除
+    }
+  }
+}
+
+// ==  4-C. Grid カラムレイアウト  ==============================
+$grid-gap-col: var(--space-base);
+$grid-gap-row: var(--space-half);
+$grid-margin-b: var(--space-base);
+$grid-cell-bg: var(--color-bg-muted);
+$grid-border-color: var(--color-border);
+
+[class^="grid-cols"] {
+  display: grid;
+  column-gap: $grid-gap-col;
+  row-gap: $grid-gap-row;
+  margin-bottom: $grid-margin-b;
+
+  .grid-cell {
+    background-color: transparent;
+    padding-block: var(--space-quarter);
+  }
+}
+
+.grid-cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.grid-cols-1-2 {
+  grid-template-columns: 1fr 2fr;
+}
+
+.grid-cols-2-1 {
+  grid-template-columns: 2fr 1fr;
+}
+
+@media (max-width: 1024px) {
+  .grid-cols-4 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-cols-1-2,
+  .grid-cols-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-cols-3,
+  .grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-cols-1-2,
+  .grid-cols-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+// ============================================================
+// [LAYER 5] COMPONENTS — 再利用 UI パーツ
+// ============================================================
+a {
+  color: inherit;
+  text-decoration: none;
+
+  &:not(.entry a) {
+    color: var(--color-text);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover::after {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+.lang-en,
+.en {
+  font-family: var(--font-en);
+}
+
+.lang-jp,
+.jp {
+  font-family: var(--font-jp);
+}
+
+.material-symbols-outlined {
+  vertical-align: middle;
+  margin-right: var(--space-xs);
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0;
+}
+
+
+// ============================================================
+// [LAYER 6] UTILITIES — 単機能クラス
+// ============================================================
+
+.u-max-w-1920 {
+  max-width: var(--width-1920);
+  margin-inline: auto;
+  width: 100%; // 小さい画面では親要素いっぱいに追従
+}
+
+// ==  6-A. 内部要素の幅絞り込み・飛び出し  ======================
+/**
+ * セクション(コンテナ)内で要素を中央寄せで絞り込みたい場合に使用。
+ */
+.u-w-c {
+  max-width: var(--container-max-width-c);
+  margin-inline: auto;
+}
+
+.u-w-d {
+  max-width: var(--container-max-width-d);
+  margin-inline: auto;
+}
+
+/**
+ * l-container内部からブラウザ全幅まで背景等を広げる飛び出しクラス
+ */
+.u-bleed-full {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+
+// ==  6-B. タイポグラフィ  =====================================
+.text-xs {
+  font-size: var(--font-size-xs);
+}
+
+.text-sm {
+  font-size: var(--font-size-sm);
+}
+
+.text-base,
+.text-md {
+  font-size: var(--font-size-base);
+}
+
+.text-lg {
+  font-size: var(--font-size-lg);
+}
+
+.text-xl {
+  font-size: var(--font-size-xl);
+}
+
+.font-normal {
+  font-weight: var(--weight-normal);
+}
+
+.font-medium {
+  font-weight: var(--weight-medium);
+}
+
+.font-bold {
+  font-weight: var(--weight-bold);
+}
+
+.leading-tight {
+  line-height: var(--leading-tight);
+}
+
+.leading-base {
+  line-height: var(--leading-base);
+}
+
+.leading-loose {
+  line-height: var(--leading-loose);
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+
+// ==  6-C. カラー  =============================================
+.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-secondary {
+  background-color: var(--color-secondary);
+}
+
+.bg-accent {
+  background-color: var(--color-accent);
+}
+
+.bg-muted {
+  background-color: var(--color-bg-muted);
+}
+
+.bg-dark {
+  background-color: var(--color-bg-dark);
+}
+
+.bg-white {
+  background-color: var(--color-surface-light);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-secondary);
+}
+
+.text-accent {
+  color: var(--color-accent-500);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-on-dark {
+  color: var(--color-text-on-dark);
+}
+
+
+// ==  6-D. 表示・配置  =========================================
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.items-end {
+  align-items: flex-end;
+}
+
+.justify-start {
+  justify-content: flex-start;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.grid {
+  display: grid;
+}
+
+.block {
+  display: block;
+}
+
+.inline-block {
+  display: inline-block;
+}
+
+.hidden {
+  display: none;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.w-auto {
+  width: auto;
+}
+
+.rounded-sm {
+  border-radius: var(--radius-sm);
+}
+
+.rounded-md {
+  border-radius: var(--radius-md);
+}
+
+.rounded-lg {
+  border-radius: var(--radius-lg);
+}
+
+.rounded-xl {
+  border-radius: var(--radius-xl);
+}
+
+.rounded-full {
+  border-radius: var(--radius-full);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

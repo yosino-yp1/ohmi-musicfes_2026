@@ -1,0 +1,1022 @@
+/* ============================================================
+   _news.scss
+   お知らせ（一覧・詳細ページ）
+   ============================================================ */
+
+@use "sass:math";
+
+/* ------------------------------------------------------------
+   お知らせ一覧ページ
+   ------------------------------------------------------------ */
+.category-section {
+  padding-top: var(--space-x2);
+
+  @media (max-width: 768px) {
+    padding-top: var(--space-md);
+  }
+
+  // ============================================================
+  // お知らせ専用 2カラム用追加スタイル（アコーディオンなど）
+  // ※基本のレイアウト設定は _base.scss の .l-twocolumn-news に依存
+  // ============================================================
+  .l-twocolumn-news {
+    
+    /* サイドバー (ナビゲーション) の装飾 */
+    &__nav {
+      // 1カラム化（1279px以下）した際に背景色を敷く
+      @media (max-width: 1279px) {
+        background-color: #F1F6FB;
+        border-radius: var(--radius-md);
+        padding: 20px 15px;
+      }
+    }
+    
+    /* --- サイドバーアコーディオン --- */
+    /* --- PC表示（1280px以上）のデフォルト設定 --- */
+    &__toggle-input,
+    &__toggle-btn,
+    &__toggle-close {
+      display: none; /* PCでは開閉ボタン・チェックボックスを非表示 */
+    }
+    &__accordion-content {
+      display: block; /* PCでは常時表示 */
+    }
+
+    /* --- 1カラム表示（1279px以下）の設定 --- */
+    @media (max-width: 1279px) {
+      /* 開くボタンのスタイル */
+      &__toggle-btn {
+        display: block;
+        width: 227px;
+        height: 43px;
+        line-height: 43px;
+        color: #4D616A;
+        background-color: var(--color-surface-light);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin: auto;
+
+        span {
+          display: inline-flex;
+          align-items: center;
+          &::before {
+            content: "";
+            display: inline-block;
+            flex-shrink: 0;
+            width: 21px;
+            height: 21px;
+            margin-right: 8px;
+            background: url('../images/common/accordion_open.svg') no-repeat center / contain;
+          }
+        }
+      }
+
+      /* 閉じるボタンのスタイル */
+      &__toggle-close {
+        display: block;
+        width: 122px;
+        height: 43px;
+        line-height: 43px;
+        color: #ffffff;
+        background-color: #68757B;
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin: auto auto 5px;
+
+        span {
+          display: inline-flex;
+          align-items: center;
+          &::before {
+            content: "";
+            display: inline-block;
+            flex-shrink: 0;
+            width: 21px;
+            height: 21px;
+            margin-right: 8px;
+            background: url('../images/common/accordion_close.svg') no-repeat center / contain;
+          }
+        }
+      }
+
+      /* アコーディオン本体の開閉アニメーション */
+      &__accordion-content {
+        display: grid;
+        grid-template-rows: 0fr; /* 高さを0に */
+        visibility: hidden;
+        transition: grid-template-rows 0.3s ease, visibility 0.3s ease;
+      }
+
+      /* 中身をまとめるラッパー */
+      &__accordion-inner {
+        overflow: hidden;  /* ← これがないと0fr時に中身がはみ出て見える */
+        min-height: 0;
+      }
+
+      /* チェックボックスONの時の挙動 */
+      &__toggle-input:checked ~ .l-twocolumn-news__accordion-wrapper .l-twocolumn-news__accordion-content {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        padding-top: var(--space-sm);
+      }
+
+      /* アコーディオンが開いている時は「期間・タグで絞り込む」ボタンを非表示にする */
+      &__toggle-input:checked ~ .l-twocolumn-news__accordion-wrapper .l-twocolumn-news__toggle-btn {
+        display: none;
+      }
+
+      /* 閉じるボタン（中身の中にあるので、通常は隠し、ONの時だけ表示可能にするならここを調整） */
+      &__toggle-close {
+        display: block; /* 常に表示してタップ可能にしても良い */
+      }
+    }
+  }
+
+  /* * サイドバー共通ウィジェット 
+   * h3 タイトル共通スタイル
+   */
+  .sidebar__widget {
+    a {
+      color: #4D616A !important;
+    }
+
+    [class$="__title"] {
+      font-family: "Segoe UI", sans-serif;
+      font-size: var(--font-size-sm);
+      font-weight: var(--weight-bold);
+      color: #4D616A;
+      padding-bottom: 6.5px;
+      margin-bottom: 1.5rem;
+      position: relative;
+      
+      /* 下線（ベース：#C1D3E2） */
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background-color: #C1D3E2;
+      }
+
+      /* 下線（左端10pxのみ：#1781E1） */
+      &::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 10px;
+        height: 1px;
+        background-color: #1781E1;
+        z-index: 1; /* ベース線より手前に配置 */
+      }
+    }
+  }
+
+  /* * カテゴリー一覧 */
+  .widget-category {
+    margin-bottom: var(--space-xl);
+    &__list {
+      /* 1カラム時（1279px以下）の時のみ横並びに変更 */
+      @media (max-width: 1279px) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1em 1.5em;
+      }
+    }
+    
+    &__item {
+      margin-bottom: 1rem;
+      @media (max-width: 1279px) {
+        margin-bottom: 0;
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        
+        &:hover {
+          color: #1781e1 !important;
+          &::before {
+            animation: arrow-pass-through 0.2s ease-in-out forwards;
+          }
+        }
+
+        &::before {
+          content: "";
+          display: inline-block;
+          flex-shrink: 0;
+          width: 20px; 
+          height: 20px;
+          background: #1D4254 url('../images/common/link_arrow_white.svg') no-repeat center / contain;
+          background-size: 16px auto;
+          border-radius: var(--radius-full);
+          margin-left: 2px;
+          margin-right: 10px;
+          transform: translateY(2px);
+        }
+
+        &:hover::before {
+          background-color: #1781e1;
+        }
+      }
+
+      &.is-active {
+        a {
+          font-weight: var(--weight-bold);
+          color: #1D4254;
+          &::before {
+            background: #6DCBEE;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 7px;
+            margin-right: 15px;
+          }
+        }
+      }
+    }
+
+    @media (max-width: 1279px) {
+      margin-bottom: var(--space-md);
+    }
+  }
+
+  /* * 年別アーカイブ (プルダウン) */
+  .widget-archive {
+    margin-bottom: var(--space-xl);
+    &__dropdown {
+      select {
+        color: #68757B;
+        background-color: #E4EBF2;
+        width: 100%;
+        padding: 12px 40px 12px 16px;
+        border: none;
+        outline: none;
+        cursor: pointer;
+
+        /* ブラウザデフォルトの矢印を消去 */
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+
+        /* Material Symbols の SVG を背景として指定 */
+        background-image: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8"><path fill="%234D616A" d="M6 8L0 2l1.4-1.4L6 5.2l4.6-4.6L12 2z"/></svg>');
+        background-repeat: no-repeat;
+        background-position: right 16px center; /* 右から16px、上下中央 */
+        background-size: 12px auto; /* 矢印のサイズ */
+
+        /* IEなどの古いブラウザ用のデフォルト矢印非表示対応（念のため） */
+        &::-ms-expand {
+          display: none;
+        }
+      }
+    }
+    
+    @media (max-width: 1279px) {
+      margin-bottom: var(--space-lg);
+    }
+  }
+
+  /* * タグ一覧 */
+  .widget-tag {
+    margin-bottom: var(--space-xl);
+
+    &__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1em 0.5em;
+    }
+
+    &__item {
+      a {
+        :hover {
+          color: #1781E1;
+          border-bottom: solid thin #1781E1;
+        }
+
+        /* 各タグの先頭に # を追加 */
+        &::before {
+          content: "#";
+          margin-right: 2px;
+        }
+      }
+
+      /* アクティブ時（.is-active） */
+      &.is-active {
+        a {
+          font-weight: var(--weight-bold);
+          color: #1781E1 !important;
+        }
+      }
+    }
+
+    @media (max-width: 1279px) {
+      margin-bottom: var(--space-lg);
+    }
+  }
+
+  /* * 絞り込み用見出し（アコーディオンに切り替わる1279px以下で表示） */
+  .news-list__filter-heading {
+    display: none;
+
+    @media (max-width: 1279px) {
+      display: block;
+    }
+  }
+
+  /* ============================================================
+     記事一覧部分
+     ※メインコンテンツエリアはスマホサイズ(768px)でレイアウト調整
+     ============================================================ */
+  .news-list {
+    display: flex;
+    flex-direction: column;
+
+    &__item {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center; /* PC時は縦中央揃えに修正 */
+      padding: var(--space-md) 50px var(--space-md) 0; /* 右側に自動付与アイコン用の余白(50px)を確保 */
+      border-bottom: 1px solid #C1D3E2;
+      transition: background-color 0.3s ease;
+    
+      /* ⑦ 下線アニメーション */
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 0%;
+        height: 1px;
+        background-color: #1781e1;
+        transition: width 0.3s ease;
+        z-index: 10;
+      }
+
+      /* 📌 全体ホバー時のアクション連動 */
+      &:hover {
+        /* 下線伸びる */
+        &::before { width: 100%; }
+        /* アイキャッチ画像のズームイン */
+        .news-list__image { transform: scale(1.05); } /* 1.2から少し自然な1.05へ調整 */
+        /* common.jsで自動付与されたアイコンの通り抜けアニメーション */
+        .news-list__link .icon {
+          animation: arrow-pass-through-list 0.4s ease forwards;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-right: 40px; /* SPはアイコン余白を少し狭める */
+        gap: var(--space-md);
+      }
+    }
+    
+    /* テキストコンテンツ */
+    &__content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-right: var(--space-md);
+
+      @media (max-width: 768px) {
+        width: 100%;
+        padding-right: 0;
+      }
+    }
+
+    /* ①〜③ 上段のメタ情報 */
+    &__meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: var(--font-size-sm);
+      /* 重なり順を下げてリンク全体へのクリックを邪魔しないようにする */
+      position: relative;
+      z-index: 1;
+    }
+
+    &__date {
+      color: #4D616A;
+      margin-right: 1.5em;
+      
+      @media (max-width: 768px) {
+        margin-right: 0.75em;
+      }
+    }
+
+    /* カテゴリー */
+    &__category {
+      display: inline-block;
+      width: 8.25em;
+      height: 2em;
+      line-height: 2em;
+      vertical-align: middle;
+      text-align: center;
+      font-size: var(--font-size-xs);
+      border: 1px solid;
+      border-radius: 3px;
+
+      @media (max-width: 768px) {
+        width: 8em;
+      }
+      
+      /* 複数選択時の余白 */
+      & + .news-list__category {
+        margin-left: 10px;
+
+        @media (max-width: 768px) {
+          margin-left: 6px;
+        }
+      }
+
+      &:last-of-type{
+        margin-right: 1.5em;
+
+        @media (max-width: 768px) {
+          margin-right: 0;
+        }
+      }
+      
+      /* カテゴリー別カラー指定 */
+      /* スラッグ名に合わせてクラス名または属性セレクタで指定します */
+      &--n1 {
+        color: #0060B7;
+        border-color: #0060B7;
+      }
+
+      &--n2 {
+        color: #61AB54;
+        border-color: #61AB54;
+      }
+
+      &--n3 {
+        color: #B76EBF;
+        border-color: #B76EBF;
+      }
+
+      &--n4 {
+        color: #FFFFFF;
+        background-color: #EB5959;
+        border-color: #EB5959;
+      }
+    }
+
+    /* 登録タグ */
+    &__tag {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.15em 1.5em;
+      font-size: var(--font-size-xs);
+      color: #68757B;
+
+      span{
+        &::before {
+            content: "#";
+            margin-right: 2px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        width: 100%;
+        font-size: var(--font-size-xm);
+        padding-top: 0.5em;
+      }
+    }
+
+    /* ④ 記事タイトル */
+    &__title {
+      margin: 0;
+      font-size: var(--font-size-md);
+      line-height: var(--leading-normal);
+    }
+
+    /* ④ 記事タイトルリンク 兼 全体リンク化のコア */
+    &__link {
+      color: inherit;
+      text-decoration: none;
+
+      /* 📌 カード全体をリンク化するための透明レイヤー */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0; /* top:0, left:0, right:0, bottom:0 */
+        z-index: 5; /* アイキャッチなどの要素より上に被せる */
+      }
+
+      /* ⑥ common.js で自動付与されるアイコン(.icon)の配置制御 */
+      .icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 6; /* リンクレイヤー(z-index:5)より上に出してホバーを安定させる */
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        
+
+        @media (max-width: 768px) {
+          right: 5px;
+          transform: translateY(0);
+        }
+      }
+    }
+
+    /* NEWバッジのスタイル */
+    &__new-badge {
+      display: inline-block;
+      vertical-align: 15%;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 12px;
+      color: #1d4254;
+      background-color: #fcef3b;
+      border-radius: var(--radius-full);
+      padding: 0 0.75em;
+    }
+
+    /* アイキャッチ画像 */
+    &__thumbnail {
+      width: 234px;
+      height: 156px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      position: relative;
+      z-index: 1; /* タイトルリンクの透明レイヤー(z-index:5)の下に配置 */
+
+      @media (max-width: 768px) {
+        margin: auto;
+      }
+    }
+
+    &__image {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+  }
+
+  /* ページネーション（WP-PageNavi）*/
+  .pagination {
+    text-align: center;
+    padding: var(--space-xl) 0 var(--space-2xl);
+
+    .wp-pagenavi {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      width: 100%;
+      
+      a, span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-full);
+        font-family: 'Segoe UI', sans-serif;
+        box-sizing: border-box;
+        transition: var(--transition-base);
+      }
+
+      .pages {
+        display: none;
+      }
+
+      .page,
+      .first,
+      .last {
+        background-color: #E8F0F6;
+        color: #405C6A;
+        
+        &:hover {
+          background-color: #405C6A;
+          color: var(--color-white);
+        }
+      }
+    
+      .current {
+        background-color: #405C6A;
+        color: var(--color-white);
+      }
+    
+      .previouspostslink,
+      .nextpostslink {
+        position: absolute;
+        background-image: url('../images/common/link_arrow_blue.svg');
+        border: thin solid #C1D3E2;
+        background-color: transparent;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 24px;
+        font-size: 0; /* 元のテキスト（« や »）を隠す処理 */
+        line-height: 0;
+        
+        &:hover {
+          background-color: #405C6A;
+          border-color: #405C6A;
+          background-image: url('../images/common/link_arrow_white.svg'); 
+        }
+      }
+    
+      .previouspostslink {
+        left: 0;
+        transform: scaleX(-1);
+      }
+    
+      .nextpostslink {
+        right: 0;
+      }
+    }
+    @media (max-width: 768px) {
+      padding: var(--space-lg) 0;
+
+      .wp-pagenavi {
+        padding-bottom: 60px; 
+        
+        a, span {
+          width: 40px;
+          height: 40px;
+        }
+
+        .previouspostslink,
+        .nextpostslink {
+          top: auto;
+          bottom: 0;
+          width: 48px;
+          height: 48px;
+        }
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------
+   お知らせ詳細ページ
+   ※一覧と競合しないよう、詳細ページの親クラス（.single-section等）内で記述
+   ------------------------------------------------------------ */
+.single-section {
+  padding-bottom: var(--space-x4);
+
+  .page-header__label {
+    color: #1781E1;
+  }
+  .page-header__meta-divider {
+    display: inline-block;
+    vertical-align: middle;
+    background-color: #1781E1;
+  }
+
+  /* ① 記事タイトル */
+  .news-single__title {
+    font-size: 44px;
+    font-weight: var(--weight-normal);
+    color: #1D4254;
+    margin-bottom: var(--space-md);
+    
+    @media (max-width: 768px) {
+      font-size: 24px;
+    }
+
+    /* ② NEWバッジのスタイル（一覧ページから流用） */
+    .news-list__new-badge {
+      display: inline-block;
+      vertical-align: 15%;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 14px;
+      color: #1d4254;
+      background-color: #fcef3b;
+      border-radius: var(--radius-full);
+      padding: 0 0.75em;
+      margin-left: 0.5em; /* タイトルとの間に少し余白を設ける */
+    }
+  }
+
+  /* 記事メタ情報全体のラッパー（③④⑤を横並びにする） */
+  .news-single__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: solid thin #1781E1;
+    gap: 1em 1.5em; /* 適切な行間と要素間の隙間 */
+    padding-bottom: var(--space-md);
+    margin-bottom: var(--space-xl);
+  }
+
+  /* ③ 公開日時 */
+  .news-single__date {
+    color: #4D616A;
+  }
+
+  /* ④ 登録カテゴリー（一覧ページのスタイルを流用） */
+  .news-single__categories {
+    display: flex;
+    flex-wrap: wrap;
+
+    .news-single__category {
+      display: inline-block;
+      width: 9em;
+      height: 2em;
+      line-height: 2em;
+      vertical-align: middle;
+      text-align: center;
+      font-size: var(--font-size-xs);
+      border: 1px solid;
+      border-radius: 3px;
+      text-decoration: none;
+
+      /* 複数選択時の余白 */
+      & + .news-single__category {
+        margin-left: 10px;
+      }
+
+      /* カテゴリー別カラー指定 
+         single.phpの出力仕様（クラス名に直接スラッグを出力）に合わせて調整 */
+      &--n1 {
+        color: #0060B7;
+        border-color: #0060B7;
+      }
+
+      &--n2 {
+        color: #61AB54;
+        border-color: #61AB54;
+      }
+
+      &--n3 {
+        color: #B76EBF;
+        border-color: #B76EBF;
+      }
+
+      &--n4 {
+        color: #FFFFFF;
+        background-color: #EB5959;
+        border-color: #EB5959;
+      }
+    }
+  }
+
+  /* ⑤ 登録タグ（一覧ページのスタイルを流用・調整） */
+  .news-single__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 1.5em;
+    font-size: var(--font-size-sm);
+    color: #68757B;
+
+    .news-single__tag {
+      a {
+        text-decoration: none;
+        color: inherit;
+        
+        /* 各タグの先頭に # を追加 */
+        &::before {
+          content: "#";
+          margin-right: 2px;
+          color: #68757B; /* ホバー時も色を変更しないよう固定 */
+          display: inline-block; /* 親のtext-decorationの影響を遮断し下線を防ぐ */
+        }
+
+        &:hover {
+          color: #1781E1;
+          /* border-bottomからtext-decorationに変更し、テキストのみに下線を引く */
+          text-decoration: underline;
+          text-decoration-color: #1781E1;
+          text-decoration-thickness: 1px;
+          text-underline-offset: 3px; /* 既存の隙間に近い余白を確保 */
+        }
+      }
+    }
+  }
+
+  /* アイキャッチ画像 
+  .news-single__thumbnail img{
+    display: block;
+    border-radius: var(--radius-md);
+    margin: auto auto var(--space-xl);
+  } */
+
+  /* ⑦ 記事ナビゲーション */
+  .news-single-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border-top: solid 2px #C1D3E2;
+    padding-top: var(--space-lg);
+    margin-top: var(--space-4xl);
+
+    /* 左右のリンクがない場合でも列を維持して中央配置を固定する */
+    &__prev {
+      grid-column: 1 / 2;
+      text-align: left;
+    }
+
+    &__index {
+      grid-column: 2 / 3;
+      text-align: center;
+    }
+
+    &__next {
+      grid-column: 3 / 4;
+      text-align: right;
+    }
+
+    /* --- 「前の記事」「次の記事」のスタイル（PageNavi流用） --- */
+    &__prev, &__next {
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        color: #4D616A;
+        text-decoration: none;
+        transition: var(--transition-base);
+
+        /* 矢印アイコンの共通枠 */
+        &::before,
+        &::after {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 48px;
+          height: 48px;
+          border-radius: var(--radius-full);
+          border: thin solid #C1D3E2;
+          background-color: transparent;
+          background-repeat: no-repeat;
+          background-position: center;
+          background-size: 24px;
+          transition: var(--transition-base);
+        }
+      }
+    }
+
+    /* 前の記事：矢印（左配置・反転） */
+    &__prev a {
+      &::before {
+        content: "";
+        background-image: url('../images/common/link_arrow_blue.svg');
+        transform: scaleX(-1);
+      }
+      &::after { display: none; }
+      
+      &:hover::before {
+        background-color: #405C6A;
+        border-color: #405C6A;
+        background-image: url('../images/common/link_arrow_white.svg'); 
+      }
+    }
+
+    /* 次の記事：矢印（右配置） */
+    &__next a {
+      &::before { display: none; }
+      &::after {
+        content: "";
+        background-image: url('../images/common/link_arrow_blue.svg');
+      }
+
+      &:hover::after {
+        background-color: #405C6A;
+        border-color: #405C6A;
+        background-image: url('../images/common/link_arrow_white.svg'); 
+      }
+    }
+
+    /* --- 「お知らせ一覧」ボタン --- */
+    &__index-link {
+      position: relative; /* 矢印の絶対配置の基準とするため追加 */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 280px;
+      padding: 0.5em 1em;
+      border-radius: var(--radius-full);
+      background: linear-gradient(to bottom right, #2CA2F1, #1781E1);
+      color: var(--color-white);
+      font-weight: var(--weight-bold);
+      transition: background-color 0.3s ease;
+      
+      /* HTML由来の余計なアイコン付与を防ぐ */
+      &::before { display: none !important; }
+
+      /* 右端の矢印アイコン（絶対配置で右端に固定） */
+      &::after {
+        content: "";
+        position: absolute;
+        right: 1.5em; /* paddingに合わせて配置 */
+        top: 50%;
+        transform: translateY(-50%);
+        width: 24px;
+        height: 24px;
+        background: url('../images/common/link_arrow_white.svg') no-repeat center / contain;
+      }
+
+      /* ホバー時の背景色変更と通り抜けアニメーション */
+      &:hover {
+        background: #405C6A; /* グラデーションを単色で上書き */
+        
+        &::after {
+          animation: arrow-pass-through-list 0.2s ease-in-out forwards;
+        }
+      }
+    }
+
+    /* スマホ表示 (768px以下) */
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 24px;
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+
+      /* 前・次の記事を上部（1行目）に左右均等に配置 */
+      &__prev {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+      }
+
+      &__next {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+      }
+      
+      &__prev, &__next {
+        a {
+          gap: 8px;
+          font-size: var(--font-size-sm);
+          
+          /* PageNaviスマホ版に合わせて円を40pxに縮小 */
+          &::before,
+          &::after {
+            width: 40px;
+            height: 40px;
+            background-size: 20px;
+          }
+        }
+      }
+
+      /* お知らせ一覧を下部（2行目）に移動し全幅の中央配置 */
+      &__index {
+        grid-column: 1 / -1;
+        grid-row: 2 / 3;
+      }
+      
+      &__index-link {
+        width: 100%;
+        max-width: 206px;
+      }
+    }
+  }
+   
+}
+
+/* ------------------------------------------------------------
+   アニメーションの動き
+   ------------------------------------------------------------ */
+/* サイドバーカテゴリー一覧 */
+@keyframes arrow-pass-through {
+  0% {
+    background-position: center center;
+  }
+  49% {
+    /* 円（20px）の右外に押し出す */
+    background-position: 25px center; 
+  }
+  50% {
+    /* 見えない状態で円の左外へ瞬間移動させる */
+    background-position: -20px center; 
+  }
+  100% {
+    /* 左から中央の元の位置へ戻る */
+    background-position: center center; 
+  }
+}
+/* 記事一覧アイコン画像 */
+@keyframes arrow-pass-through-list {
+  0% {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+  }
+  49% {
+    transform: translateY(-50%) translateX(10px);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(-50%) translateX(-10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+  }
+}
