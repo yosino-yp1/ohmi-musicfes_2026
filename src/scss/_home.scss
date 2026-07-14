@@ -83,6 +83,8 @@
 
         @media (max-width: 834px) {
             border-radius: 12px 0 0 12px;
+            // SPではキャッチコピー（.hero__cards）を上、スライドショーを下に配置
+            order: 2;
         }
     }
 
@@ -231,6 +233,9 @@
             flex: 0 0 auto;
             flex-direction: row;
             overflow-x: auto;
+            // SPではキャッチコピーをスライドショーより上に表示
+            order: 1;
+            justify-content: end;
         }
     }
 
@@ -270,12 +275,11 @@
     //   ここでは①見出し・②カテゴリー一覧・③一覧ボタンのみ追加する。
     // -------------------------------------------------------------
     .news {
-        padding: 0 0 68px 0;
+        padding: 0 0 var(--space-2xl) 0;
 
         &-list {
             &__category {
                 width: auto;
-                min-width: 8.25em;
                 padding: 0 17px;
             }
 
@@ -300,7 +304,8 @@
             grid-template-columns: 260px 1fr;
             grid-template-areas:
                 "aside main"
-                "btn   main";
+                "btn   main"
+                "topics topics";
             gap: var(--space-xl);
             align-items: start;
 
@@ -310,7 +315,8 @@
                 grid-template-areas:
                     "aside"
                     "main"
-                    "btn";
+                    "btn"
+                    "topics";
                 gap: var(--space-lg);
             }
         }
@@ -321,6 +327,15 @@
 
         &__main {
             grid-area: main;
+        }
+
+        // --- ⑫ NEWS内の新しい行：トピックス（横スライダー）を配置するグリッドエリア ---
+        // ※右側だけをビューポート端まで見切れさせるため、
+        //   コンテナ幅からの片側はみ出し量（(100vw - 100%) / 2）分だけ幅を広げる。
+        &__topics {
+            grid-area: topics;
+            min-width: 0;
+            margin-top: var(--space-xl);
         }
 
         // --- ①見出し（header.php .dropdown__label / .dropdown__title と同フォント・同字間） ---
@@ -349,7 +364,7 @@
         &__title {
             margin: 0;
             font-size: 30px;
-            font-weight: var(--weight-bold);
+            font-weight: var(--weight-normal);
             line-height: 1;
             color: var(--color-text);
             font-family: var(--font-en);
@@ -392,60 +407,16 @@
             }
         }
 
-        // --- ③お知らせ一覧ボタン（header.php .dropdown__btn と同デザイン＋右端に白矢印） ---
-        &__all-btn {
-            grid-area: btn;
-            position: relative;
-            display: flex;
-            max-width: fit-content;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 12px 60px 12px 50px;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--color-white);
-            text-decoration: none;
-            text-align: center;
-            background: linear-gradient(to bottom right, #2ca2f1, #1781e1);
-            border-radius: var(--radius-full);
-            transition: 0.3s ease;
-            border: 1px solid transparent;
-
-            @media (max-width: 834px) {
-                justify-self: right;
-            }
-
-            // 右端の白矢印
-            &::after {
-                content: "";
-                position: absolute;
-                right: 18px;
-                top: 50%;
-                width: 16px;
-                height: 16px;
-                background: url("../../assets/images/common/link_arrow_white.svg") no-repeat center / contain;
-                transform: translateY(-50%);
-            }
-
-            &:hover {
-                background: transparent !important;
-                border: 1px solid #c1d3e2;
-                transition: 0.3s ease;
-                color: #1d4254;
-
-                // ②「お知らせ一覧」ボタンの矢印にホバー時のスライドアニメーションを追加
-                //   （PICKUPの赤矢印等と同様、既存の arrowAnime キーフレームを使い回す）
-                &::after {
-                    background: url("../../assets/images/common/link_arrow_blue.svg") no-repeat center / contain;
-                }
-            }
-        }
+        
 
         .news-list__content {
             align-items: stretch;
             height: stretch;
         }
+
+        &-list__content {
+                flex-direction: row;
+            }
 
         // ============================================================
         // レスポンシブ（タブレット・スマホ：834px以下）
@@ -475,7 +446,7 @@
             }
 
             // ④〜⑦ 記事：1カラムの縦積みレイアウトに変更
-            .news-list__item {
+            &-list__item {
                 display: flex;
                 // 左側(1fr)をテキスト、右側(auto)を矢印の領域として分割
                 grid-template-columns: 1fr auto;
@@ -491,24 +462,24 @@
                 gap: var(--space-md);
             }
 
-            .news-list__content {
+            &-list__content {
                 flex: 1 1 auto;
+                flex-direction: column;
                 grid-area: content;
                 width: 100%;
-                flex-direction: row !important;
                 padding-right: 0;
                 min-width: 0; // ★重要: テキストの突き抜け（はみ出し）を防止し、確実に改行させる
             }
 
             // ③日付：カテゴリー・タグと重ならないよう単独の行に固定
-            .news-list__date {
+            &-list__date {
                 display: block;
                 width: 100%;
                 margin: 0 0 2px;
             }
 
             // ④カテゴリー：横並び・折り返し表示（固定幅を解除）
-            .news-list__category {
+            &-list__category {
                 width: auto;
                 min-width: 0;
                 padding: 0 12px;
@@ -519,19 +490,19 @@
             }
 
             // ⑤タグ：常に単独行で表示（category.php/_news.scssの768px仕様を踏襲）
-            .news-list__tag {
+            &-list__tag {
                 width: 100%;
                 margin-top: 2px;
             }
 
             // ⑥タイトル＋矢印：常に flexbox でタイトル行の右端に矢印が来るため、
             //   SP専用の余白確保・position上書きは不要（news-list__link の共通ルールに統一）
-            .news-list__title {
+            &-list__title {
                 width: 100%;
             }
 
             // ★追加・修正：矢印の絶対配置を解除し、Gridエリアに配置
-            .news-list__arrow {
+            &-list__arrow {
                 grid-area: arrow;
                 position: static !important; // 既存の absolute を解除
                 margin: 0;
@@ -539,13 +510,13 @@
             }
 
             // ⑦アイキャッチ画像
-            .news-list__thumbnail {
+            &-list__thumbnail {
                 margin: 0 auto;
                 width: 194px;
                 height: 129px;
             }
 
-            .news-list__image {
+            &-list__image {
                 aspect-ratio: 16 / 9;
                 object-fit: cover; // 画像のゆがみ防止
                 width: 100%;
@@ -553,6 +524,130 @@
             }
         }
     }
+    // -------------------------------------------------------------
+    // Topics：トピックス（ドラッグ／タッチ対応の横スクロールスライダー）
+    // ※ NEWS セクション内の1行として表示するため、独自の見出し・
+    //   一覧ボタンは持たない。右側だけをビューポート端まで見切れ
+    //   させるため、コンテナの片側はみ出し量ぶんだけ幅を広げる。
+    //   （はみ出し量の算出式は _base.scss の .u-bleed-full と同じ考え方）
+    // -------------------------------------------------------------
+    .topics-slider {
+        display: flex;
+        gap: 64px;
+        width: calc(100% + ((100vw - 100%) / 2));
+        margin: 0;
+        padding: 0 0 var(--space-sm); // スクロールバー分の余白
+        list-style: none;
+        overflow-x: auto;
+        cursor: default;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; // Firefox
+
+        &::-webkit-scrollbar {
+            display: none; // Chrome / Safari
+        }
+
+        &.is-dragging {
+            
+            scroll-behavior: auto;
+        }
+
+        &__item {
+            flex: 0 0 570px;
+            width: 570px;
+            height: 498px;
+        }
+
+        &__link {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            color: inherit;
+        }
+
+        &__thumbnail {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+            margin-bottom: var(--space-sm);
+            border-radius: var(--radius-sm);
+            background-color: var(--color-role-back-1);
+        }
+
+        &__image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-base);
+        }
+
+        &__link:hover &__image {
+            transform: scale(1.05);
+        }
+
+        &__body {
+            flex: 0 0 auto;
+        }
+
+        &__meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            margin: 0 0 var(--space-xs);
+        }
+
+        &__date {
+            font-size: var(--font-size-sm);
+            color: var(--color-role-text-secondary);
+        }
+
+        &__category {
+            padding: 2px 14px;
+            font-size: var(--font-size-xs);
+            color: var(--color-role-text-secondary);
+            border: 1px solid var(--color-role-line-2);
+            border-radius: var(--radius-full);
+        }
+
+        &__title {
+            display: -webkit-box;
+            margin: 0;
+            overflow: hidden;
+            font-size: var(--font-size-md);
+            font-weight: var(--weight-medium);
+            line-height: var(--leading-base);
+            color: var(--color-role-text-heading);
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        &__empty {
+            color: var(--color-role-text-secondary);
+        }
+
+        @media (max-width: 834px) {
+            gap: var(--space-md);
+
+            &__item {
+                flex-basis: 68vw;
+                width: auto;
+                height: auto;
+            }
+
+            &__thumbnail {
+                flex: 0 0 auto;
+                aspect-ratio: 4 / 3;
+            }
+        }
+
+        @media (max-width: 600px) {
+            &__item {
+                flex-basis: 78vw;
+            }
+        }
+    }
+
     // -------------------------------------------------------------
     // サブリンクバナー
     // -------------------------------------------------------------
@@ -618,7 +713,7 @@
 
     .link-banners__title {
         flex: 1 1 auto;
-        font-weight: var(--weight-bold);
+        font-weight: var(--weight-normal);
         font-size: clamp(1.125rem, 0.875rem + 0.31vw, 1.25rem);
     }
 
@@ -661,9 +756,123 @@
     }
 
     // -------------------------------------------------------------
-    // About：センターについて
+    // About：近江八幡音楽祭について（写真背景・白文字）
     // -------------------------------------------------------------
     .about {
+        position: relative;
+        overflow: hidden;
+        padding: var(--space-2xl) 0;
+        color: var(--color-white);
+        background:
+            linear-gradient( rgba(0, 0, 0, 0.3)),
+            url("../../assets/images/home/About.jpg") top/cover no-repeat;
+
+        @media (max-width: 834px) {
+            padding: var(--space-xl) 0;
+            background:
+             linear-gradient( rgba(0, 0, 0, 0.3)),
+            url("../../assets/images/home/About.jpg") top/cover no-repeat;
+        }
+
+        &__bg {
+            position: absolute;
+            inset: 0;
+            display: block;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0) 55%);
+            pointer-events: none;
+        }
+
+        // ①見出し（label / title）は _base.scss の .c-section-head を共通利用（redundant定義を削除）
+
+        &__text {
+            max-width: 640px;
+            margin: 0 0 var(--space-xl);
+            font-size: clamp(1rem, 0.952rem + 0.2vw, 1.125rem);
+            line-height: var(--leading-loose);
+            color: var(--color-white);
+        }
+
+        // テキストブロックをセクション右側に寄せる（中の文章自体は左揃えのまま）
+        .access__inner {
+            position: relative;
+            z-index: var(--z-index-base);
+            max-width: 682px;
+            margin-left: auto;
+
+            @media (max-width: 834px) {
+                max-width: 100%;
+                margin-left: 0;
+            }
+        }
+
+        // ボタン2つ：inline-flex 要素同士のため自然に横並びになり、
+        // 画面が狭い場合は自動的に折り返す
+        .access__btn {
+            width: fit-content;
+            padding: var(--space-sm) var(--space-xl);
+            font-size: var(--font-size-sm);
+            margin-top: var(--space-xs);
+
+            & + .access__btn {
+                margin-left: var(--space-xs);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------
+    // Partners：協賛企業（ロゴ一覧セクション・明背景）
+    // -------------------------------------------------------------
+    .partners {
+        padding: var(--space-2xl) 0;
+        color: var(--color-role-text);
+        background-color: var(--color-role-back-1);
+
+        // ①見出し（label / title）は _base.scss の .c-section-head を共通利用（redundant定義を削除）
+
+        ul {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--space-lg) var(--space-md);
+            margin: var(--space-xl) 0 0;
+            padding: 0;
+            list-style: none;
+
+            @media (max-width: 1024px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 600px) {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--space-md) var(--space-sm);
+            }
+        }
+
+        &__bnr {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 288 / 104;
+            overflow: hidden;
+            background-color: var(--color-neutral-100);
+            border-radius: var(--radius-sm);
+            transition: opacity var(--transition-base);
+
+            &:hover {
+                opacity: 0.75;
+            }
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+    }
+
+    // -------------------------------------------------------------
+    // access：センターについて
+    // -------------------------------------------------------------
+    .access {
         position: relative;
         padding: var(--space-2xl) 0 0;
         overflow: hidden;
@@ -673,7 +882,7 @@
             url("../../assets/images/home/Access.jpg") center/cover no-repeat;
     }
 
-    .about__bg {
+    .access__bg {
         position: absolute;
         right: 0;
         bottom: 0;
@@ -684,43 +893,17 @@
         clip-path: polygon(0% 100%, 0% 60%, 15% 40%, 30% 65%, 45% 20%, 60% 55%, 75% 30%, 90% 60%, 100% 45%, 100% 100%);
     }
 
-    .about__inner {
+    .access__inner {
         position: relative;
         z-index: var(--z-index-base);
     }
 
-    .about__label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
+    // ①見出し（label / title）は _base.scss の .c-section-head を共通利用（redundant定義を削除）
 
-        font-size: 16px;
-        color: #fff;
-        font-family: "Lato", sans-serif;
-
-        &::before {
-            content: "";
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: var(--radius-full);
-            background-color: var(--color-brand-400);
-        }
-    }
-    .about__title {
-        margin: 0 0 48px;
-        font-size: 43px;
-
-        @media (max-width: 834px) {
-            font-size: 33px;
-        }
-    }
-
-    .about__text {
+    .access__text {
         margin: 0 0 42px;
-        font-size: 26px;
+        font-size: clamp(1rem, 0.952rem + 0.2vw, 1.188rem);
         line-height: 47px;
-        font-weight: var(--weight-bold);
 
         @media (max-width: 1280px) {
             font-size: 23px;
@@ -741,12 +924,19 @@
         }
     }
 
-    .about__btn {
+    .access__arrow {
+        display: inline-flex;
+        align-items: center;
+        color: inherit;
+        transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .access__btn {
         display: inline-flex;
         gap: var(--space-xxs);
         align-items: center;
         padding: var(--space-sm) 74px;
-        font-weight: var(--weight-bold);
+        font-weight: var(--weight-normal);
         color: #0060b7; /* 青文字（既存） */
         background: var(--color-white); /* 白背景（既存） */
         border-radius: var(--radius-full);
@@ -758,9 +948,10 @@
             background: #1d4254; /* ネイビー背景 */
             color: var(--color-white); /* 白文字 */
 
-            .about__arrow {
+            .access__arrow {
                 color: var(--color-white);
                 transition: 0.3s ease;
+                transform: translateX(3px);
             }
         }
     }

@@ -4,7 +4,7 @@
  * front-page.php
  * トップページ専用テンプレート
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 
 get_header();
@@ -35,8 +35,8 @@ get_header();
 
     <!-- Hero 右カラム：会員向けリンクカード（変更なし） -->
     <div class="hero__cards">
-        <img src="<?php echo get_theme_file_uri('/assets/images/home/catch.png'); ?>" alt="城下の饗宴" class="hero__card-badge">
-      
+      <img src="<?php echo get_theme_file_uri('/assets/images/home/catch.png'); ?>" alt="城下の饗宴" class="hero__card-badge">
+
     </div>
   </section>
 
@@ -100,6 +100,25 @@ get_header();
     });
     $latest_news_id = $posts_by_date[0]->ID;
   }
+
+  /* ============================================================
+     TOPICS：トピックス（ドラッグ操作対応の横スクロールスライダー）
+     ※「topics」カテゴリーが付与された記事のうち、最新4件を表示する。
+       NEWS セクション内の新しい行として表示するため、
+       独自の見出し・一覧ボタンは持たない（デザインに準拠）。
+     ============================================================ */
+
+  $topics_category = get_category_by_slug('topics');
+
+  $topics_query = new WP_Query(array(
+    'post_type'           => 'post',
+    'category_name'       => 'topics',
+    'posts_per_page'      => 4,
+    'orderby'             => 'date',
+    'order'               => 'DESC',
+    'ignore_sticky_posts' => true,
+  ));
+  $topics_posts = $topics_query->posts;
   ?>
   <section class="news category-section">
     <div class="container news__inner l-container--width-b u-max-w-1920">
@@ -107,18 +126,16 @@ get_header();
       <?php /* ①②③ 左カラム：見出し・カテゴリー一覧・お知らせ一覧ボタン */ ?>
       <div class="news__aside">
         <?php /* ① 見出し（header.php dropdown__label / dropdown__title と同フォント・同字間） */ ?>
-        <div class="news__head">
-          <p class="news__label">お知らせ</p>
-          <p class="news__title">NEWS</p>
-        </div>
+<div class="c-section-head">
+        <p class="c-section-head__label">お知らせ</p>
+        <h3 class="c-section-head__title">News</h3>
+      </div>
       </div>
 
-      <?php /* ③ お知らせ一覧ボタン（header.php dropdown__btn と同デザイン＋右端に白矢印）
-               ※ news__inner の独立したグリッドアイテムとして配置し、
-                 grid-template-areas（_home.scss）でPC/SPそれぞれの位置を制御する。
-                 SP時は記事一覧（news__main）の下に表示される。 */ ?>
-      <a href="<?php echo $news_parent_category ? esc_url(get_category_link($news_parent_category->term_id)) : esc_url(home_url('/news/')); ?>" class="news__all-btn">
-        お知らせ一覧
+
+      <a href="<?php echo $news_parent_category ? esc_url(get_category_link($news_parent_category->term_id)) : esc_url(home_url('/news/')); ?>" class="news__all-btn c-link-arrow">
+        <span class="c-link-arrow__text">お知らせ一覧</span>
+        <span class="c-link-arrow__icon" aria-hidden="true"></span>
       </a>
 
       <?php /* ④〜⑪ 右カラム：記事一覧（category.php の記事ループ・処理を使い回し） */ ?>
@@ -161,11 +178,10 @@ get_header();
               ?>
 
               <article class="news-list__item<?php echo $is_important ? ' is-important' : ''; ?>">
-
                 <div class="news-list__content">
                   <div class="news-list__meta">
                     <time class="news-list__date" datetime="<?php echo get_the_date('Y-m-d'); ?>">
-                      <?php echo get_the_date('Y年n月j日'); ?>
+                      <?php echo get_the_date('Y.m.d'); ?>
                     </time>
 
                     <?php
@@ -215,6 +231,56 @@ get_header();
         </div>
       </div>
 
+      <?php /* ⑫ NEWS セクション内の新しい行：トピックス（横スライダー） */ ?>
+      <div class="news__topics">
+        <?php if (!empty($topics_posts)) : ?>
+          <ul class="topics-slider js-topics-slider" aria-label="トピックス スライダー">
+            <?php foreach ($topics_posts as $post) : setup_postdata($post); ?>
+              <?php
+              $post_categories  = get_the_category();
+              $display_category = '';
+              foreach ($post_categories as $post_cat) {
+                if ($post_cat->slug !== 'topics') {
+                  $display_category = $post_cat->name;
+                  break;
+                }
+              }
+              if ($display_category === '' && $topics_category) {
+                $display_category = $topics_category->name;
+              }
+              ?>
+              <li class="topics-slider__item">
+                <a href="<?php echo esc_url(get_permalink()); ?>" class="topics-slider__link">
+                  <?php if (has_post_thumbnail()) : ?>
+                    <div class="topics-slider__thumbnail">
+                      <?php the_post_thumbnail('large', array(
+                        'class' => 'topics-slider__image',
+                        'alt'   => get_the_title(),
+                      )); ?>
+                    </div>
+                  <?php endif; ?>
+
+                  <div class="topics-slider__body">
+                    <div class="topics-slider__meta">
+                      <time class="topics-slider__date" datetime="<?php echo get_the_date('Y-m-d'); ?>">
+                        <?php echo get_the_date('Y.m.d'); ?>
+                      </time>
+                      <?php if ($display_category !== '') : ?>
+                        <span class="topics-slider__category"><?php echo esc_html($display_category); ?></span>
+                      <?php endif; ?>
+                    </div>
+                    <h3 class="topics-slider__title"><?php the_title(); ?></h3>
+                  </div>
+                </a>
+              </li>
+            <?php endforeach;
+            wp_reset_postdata(); ?>
+          </ul>
+        <?php else : ?>
+          <p class="topics-slider__empty">トピックスはありません。</p>
+        <?php endif; ?>
+      </div>
+
     </div>
   </section>
 
@@ -236,19 +302,84 @@ get_header();
     'ignore_sticky_posts' => true,
   ));
   ?>
-
   <!-- ============================================
-       ABOUT：センターについて
+       ABOUT：近江八幡音楽祭について
        ============================================ -->
   <section class="about">
     <div class="about__bg" aria-hidden="true"></div>
-    <div class="container about__inner u-max-w-1920 l-container--width-b u-max-w-1920">
-      <p class="about__label">会場アクセス</p>
-      <h2 class="about__title">Access</h2>
+    <div class="container access__inner u-max-w-1920 l-container--width-b u-max-w-1920">
+      <div class="c-section-head">
+        <p class="c-section-head__label">近江八幡音楽祭について</p>
+        <h3 class="c-section-head__title">About</h3>
+      </div>
       <p class="about__text">
-        テキストが入ります。テキストが入ります。テキストが入ります。テキストが入ります。
+        近江八幡という美しい歴史都市で、<br>
+        一年に二日だけ現れる特別な文化体験
       </p>
-      <a href="#" class="about__btn">会場アクセス<span class="about__arrow" aria-hidden="true">→</span></a>
+      <a href="#" class="access__btn">近江八幡音楽祭について<span class="access__arrow" aria-hidden="true">→</span></a>
+      <a href="#" class="access__btn">Youtubeで動画を見る<span class="access__arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+  <!-- ============================================
+       THEME：近江八幡音楽祭について
+       ============================================ -->
+  <!-- <section class="theme">
+    <div class="theme__bg" aria-hidden="true"></div>
+    <div class="container access__inner u-max-w-1920 l-container--width-b u-max-w-1920">
+      <p class="theme__label">近江八幡音楽祭について</p>
+      <h2 class="theme__title">About</h2>
+      <p class="theme__text">
+        近江八幡という美しい歴史都市で、<br>
+        一年に二日だけ現れる特別な文化体験
+      </p>
+    </div>
+  </section> -->
+  <!-- ============================================
+       PROGRAM：近江八幡音楽祭について
+       ============================================ -->
+  <!-- <section class="program">
+    <div class="program__bg" aria-hidden="true"></div>
+    <div class="container program__inner u-max-w-1920 l-container--width-b u-max-w-1920">
+      <p class="program__label">近江八幡音楽祭について</p>
+      <h2 class="program__title">About</h2>
+      <p class="program__text">
+        近江八幡という美しい歴史都市で、<br>
+        一年に二日だけ現れる特別な文化体験
+          </p>
+    </div>
+  </section> -->
+  <!-- ============================================
+       Partners：協賛企業
+       ============================================ -->
+  <section class="partners">
+    <div class="container access__inner u-max-w-1920 l-container--width-b u-max-w-1920">
+      <div class="c-section-head">
+        <p class="c-section-head__label">協賛企業</p>
+        <h3 class="c-section-head__title">Partners</h3>
+      </div>
+      <ul>
+        <li><a href="#" class="partners__bnr"><img src="" alt=""></a></li>
+        <li><a href="#" class="partners__bnr"><img src="" alt=""></a></li>
+        <li><a href="#" class="partners__bnr"><img src="" alt=""></a></li>
+        <li><a href="#" class="partners__bnr"><img src="" alt=""></a></li>
+        <li><a href="#" class="partners__bnr"><img src="" alt=""></a></li>
+      </ul>
+    </div>
+  </section>
+  <!-- ============================================
+       ACCESS：会場アクセス
+       ============================================ -->
+  <section class="access">
+    <div class="access__bg" aria-hidden="true"></div>
+    <div class="container access__inner u-max-w-1920 l-container--width-b u-max-w-1920">
+      <div class="c-section-head">
+        <p class="c-section-head__label">会場アクセス</p>
+        <h3 class="c-section-head__title">Access</h3>
+      </div>
+      <p class="access__text">
+        近江八幡音楽祭2026は、メインコンサートを日牟禮八幡宮、プレコンサートを市内各所で開催いたします。
+      </p>
+      <a href="#" class="access__btn">会場アクセス<span class="access__arrow" aria-hidden="true">→</span></a>
     </div>
 
   </section>
@@ -256,3 +387,72 @@ get_header();
 </main>
 
 <?php get_footer(); ?>
+
+<!-- ============================================================
+     TOPICS スライダー：ドラッグ（PC）／タッチ（SP）で横スクロール
+     させるための最小限のスクリプト。
+     ※ front-page.php 単体で完結させるため、この場に記述しています。
+     ============================================================ -->
+<script>
+  (function () {
+    var sliders = document.querySelectorAll('.js-topics-slider');
+    if (!sliders.length) return;
+
+    sliders.forEach(function (slider) {
+      var isDown = false;
+      var startX = 0;
+      var scrollLeftStart = 0;
+      var moved = false;
+
+      var onPointerDown = function (clientX) {
+        isDown = true;
+        moved = false;
+        slider.classList.add('is-dragging');
+        startX = clientX;
+        scrollLeftStart = slider.scrollLeft;
+      };
+
+      var onPointerMove = function (clientX, e) {
+        if (!isDown) return;
+        var walk = clientX - startX;
+        if (Math.abs(walk) > 5) {
+          moved = true;
+          if (e && e.cancelable) e.preventDefault();
+        }
+        slider.scrollLeft = scrollLeftStart - walk;
+      };
+
+      var onPointerUp = function () {
+        isDown = false;
+        slider.classList.remove('is-dragging');
+      };
+
+      // PC：マウスドラッグ
+      slider.addEventListener('mousedown', function (e) {
+        onPointerDown(e.pageX);
+      });
+      window.addEventListener('mousemove', function (e) {
+        onPointerMove(e.pageX, e);
+      });
+      window.addEventListener('mouseup', onPointerUp);
+      slider.addEventListener('mouseleave', onPointerUp);
+
+      // ドラッグ後のクリック（リンク遷移）誤爆防止
+      slider.addEventListener('click', function (e) {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      // SP：タッチドラッグ
+      slider.addEventListener('touchstart', function (e) {
+        onPointerDown(e.touches[0].pageX);
+      }, { passive: true });
+      slider.addEventListener('touchmove', function (e) {
+        onPointerMove(e.touches[0].pageX, e);
+      }, { passive: false });
+      slider.addEventListener('touchend', onPointerUp);
+    });
+  })();
+</script>

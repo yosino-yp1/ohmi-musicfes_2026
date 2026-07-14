@@ -19,7 +19,7 @@
   <?php wp_body_open(); ?>
 
   <?php // ①ロゴ：追従させない（ページ内の通常フローに配置。スクロールで流れる）
-        // ②ナビ＋ハンバーガー：常にスクロール追従（position:fixed）
+        // ②ナビ＋ハンバーガー＋SNS：常にスクロール追従（position:fixed）
         // JSで .is-scrolled（#js-header）／ .is-active（.js-hamburger）／ .is-open（#js-nav）を付与する想定
   ?>
   <header class="header" id="js-header">
@@ -32,7 +32,7 @@
       </h1>
     </div>
 
-    <?php // ここから下（ナビ＋ハンバーガー）のみ position:fixed で追従 ?>
+    <?php // ここから下（ナビ＋ハンバーガー＋SNS）のみ position:fixed で追従 ?>
     <div class="header__nav-fixed">
       <div class="header__nav-fixed-inner u-max-w-1920">
 
@@ -50,18 +50,28 @@
           <a href="#" class="header__ticket-btn">チケット情報</a>
         </div>
 
-        <?php // ハンバーガーメニュー（JSで .is-active（自身）／#js-nav の .is-open を制御。開閉共通の1個に統合）
+        <?php // ハンバーガーメニュー＋SNSアイコン（PC専用・常設表示）をまとめて1つの縦並びブロックに集約
+              // ハンバーガーはJSで .is-active（自身）／#js-nav の .is-open を制御（開閉共通の1個に統合）
         ?>
-        <button
-          type="button"
-          class="header__hamburger js-hamburger"
-          aria-expanded="false"
-          aria-controls="js-nav"
-          aria-label="メニューを開閉する">
-          <span class="header__hamburger-line"></span>
-          <span class="header__hamburger-line"></span>
-          <span class="header__hamburger-line"></span>
-        </button>
+        <div class="header__toggle">
+          <button
+            type="button"
+            class="header__hamburger js-hamburger"
+            aria-expanded="false"
+            aria-controls="js-nav"
+            aria-label="メニューを開閉する">
+            <span class="header__hamburger-line"></span>
+            <span class="header__hamburger-line"></span>
+            <span class="header__hamburger-line"></span>
+          </button>
+
+          <?php // SNSリンク：ハンバーガーの下に常設表示（既存サイトのSNS一式を使用／PCのみ。SPはメニュー内に集約） ?>
+          <div class="header__sns">
+            <a href="#" class="header__sns-link header__sns-link--x" aria-label="X"></a>
+            <a href="#" class="header__sns-link header__sns-link--instagram" aria-label="Instagram"></a>
+            <a href="#" class="header__sns-link header__sns-link--youtube" aria-label="YouTube"></a>
+          </div>
+        </div>
 
       </div>
     </div>
@@ -73,15 +83,11 @@
   <nav class="nav" id="js-nav">
     <div class="nav__inner">
 
-      <?php // PC専用：左側ビジュアル（SPでは非表示）
-      ?>
+      <?php // PC専用：左側の半透明黒オーバーレイ（画像は使用しない。SPでは非表示） ?>
       <div class="nav__visual">
         <p class="nav__visual-logo">
           <img src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/common/logo.svg" alt="<?php bloginfo('name'); ?> ロゴ">
         </p>
-        <div class="nav__visual-img">
-          <img src="<?php echo esc_url(get_template_directory_uri()); ?>/assets/images/common/menu-visual.jpg" alt="">
-        </div>
       </div>
 
       <div class="nav__body">
@@ -103,7 +109,7 @@
           </li>
           <li class="nav__item">
             <a href="#" class="nav__link">
-              <span class="nav__link-en">About</span>
+              <span class="nav__link-en">access</span>
               <span class="nav__link-ja">音楽祭について</span>
             </a>
           </li>
@@ -169,7 +175,7 @@
           </li>
         </ul>
 
-        <?php // SP／Tablet専用：SNSアイコン（PCはヘッダー外の常設アイコンと重複するため非表示）
+        <?php // SP／Tablet専用：SNSアイコン（PCはヘッダー常設の .header__sns と重複するため非表示）
         ?>
         <div class="nav__sns">
           <a href="#" class="nav__sns-link nav__sns-link--x" aria-label="X"></a>

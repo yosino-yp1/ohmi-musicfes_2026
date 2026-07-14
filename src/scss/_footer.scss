@@ -1,346 +1,142 @@
-@use "sass:color";
-
 // ============================================================
 // FOOTER COMPONENT
+// PC_A1_top.png 準拠：ネイビー背景・ロゴ／お問い合わせ・ナビ／SNS／コピーライト
 // ============================================================
 
 .footer {
-    // ※ここにあった background-color, color, padding-block, a要素の指定は &__bottom に移動しました。
-    background-color: var(--color-role-line-1);
-    // =====================================
-    // 追加：お問い合わせ・採用情報バナー
-    // =====================================
-    &__banners {
-        display: flex;
-        justify-content: center;
+    background-color: var(--color-role-line-1); // ネイビー背景（デザイン準拠）
+    padding-block: var(--space-2xl) var(--space-lg);
 
-        // スマホでは縦並びに
-        @media (max-width: 768px) {
-            flex-direction: column;
-            height: 280px;
-        }
+    &__inner {
+        padding-inline: calc(var(--space-outer) + var(--space-inner-b));
     }
 
-    &__banner {
-        position: relative;
-        display: flex;
-        align-items: center;
-        flex: 1;
-        padding: 24px var(--space-inner-b) 20px var(--space-inner-b);
-        background-color: var(--color-white, #ffffff);
-        overflow: hidden;
-        color: #1d4254 !important;
-        font-size: 18px;
-        text-decoration: none;
-        z-index: 1;
-        transition: color 0.4s ease !important;
-        height: 257px;
-        justify-content: space-between;
-
-        @media (max-width: 1280px) {
-            height: 200px;
-        }
-
-        @media (max-width: 834px) {
-            height: 140px;
-        }
-        &:nth-child(2) {
-            border-left: 1px solid #c1d3e2; // ← 2個目だけ縦線
-        }
-
-        @media (max-width: 768px) {
-            border-left: none;
-            border-top: 1px solid #c1d3e2; // ← 2個目だけ縦線
-        }
-
-        // ホバー時に広がる円
-        &::before {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 150%; // 幅いっぱいをカバーする大きさ
-            aspect-ratio: 1 / 1; // 正円にする
-            background-color: #0ec1c9; // ホバー時の指定色
-            border-radius: 50%;
-            transform: translate(-50%, -50%) scale(0); // 初期状態はサイズ0
-            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); // なめらかな広がり
-            z-index: -1; // テキストの背面に配置
-        }
-
-        // ホバー時の動作
-        &:hover {
-            .footer {
-                &__label {
-                    color: var(--color-white, #ffffff) !important; // 文字色を白に反転
-                    transition: 0.4s;
-
-                    &::before {
-                        background-color: #ffffff;
-                        transition: 0.4s;
-                    }
-                }
-            }
-
-            color: var(--color-white, #ffffff) !important; // 文字色を白に反転
-
-            &::before {
-                transform: translate(-50%, -50%) scale(1); // 円を拡大して背景を塗りつぶす
-            }
-        }
-
-        &-inner {
-            display: flex;
-            flex-direction: column;
-        }
-
-        &-text {
-            position: relative;
-            z-index: 2; // テキストを一番上に
-            font-weight: bold;
-            font-size: clamp(1.313rem, 0.929rem + 0.74vw, 1.813rem);
-        }
-
-        &-arrow {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 56px;
-            height: 56px;
-            background-color: var(--color-white, #ffffff);
-            border-radius: var(--radius-full, 50%);
-            flex-shrink: 0; // スマホ表示などでテキストが長い場合に円が潰れるのを防ぐ
-            overflow: hidden; // アニメーション時にアイコンが枠外にはみ出ないようにする
-        }
-
-        // ▼ 追加：矢印アイコン本体
-        &-arrow-icon {
-            display: block;
-            width: 24px;
-            height: 24px;
-            // パスは header の drop-down で使用しているものと同じものを指定
-            background-image: url("../../assets/images/common/link_arrow_blue.svg");
-            background-repeat: no-repeat;
-            background-size: contain;
-            background-position: center;
-        }
-
-        // ▼ 追加：ホバー時のアニメーション適用
-        // ※ @keyframes arrowAnime は _header.scss の定義を共通利用します
-        &:hover &-arrow-icon {
-            animation: arrowAnime 0.5s;
-        }
-    }
-
-    // ①〜②の上部エリア（ブランド＆ナビ）
+    // ①ロゴ＋お問い合わせ／②ナビゲーション
     &__top {
         display: flex;
         justify-content: space-between;
-        align-items: center;
+        align-items: flex-start;
         flex-wrap: wrap;
-        gap: var(--space-md);
-        padding-bottom: var(--space-md);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2); // ⑥区切り線（必要に応じて色を調整してください）
+        gap: var(--space-2xl);
+        padding-bottom: var(--space-xl);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+
+        @media (max-width: 834px) {
+            flex-direction: column;
+            gap: var(--space-xl);
+        }
     }
 
-    // ---------------------------------------------
-    // 修正箇所①：ロゴエリア（390px想定）
-    // ---------------------------------------------
     &__brand {
-        flex: 0 1 50%;
-        width: 100%;
+        flex: 0 1 auto;
+    }
 
-        // ④ 画面幅 834px 時 → 余白 48px
-        @media screen and (max-width: 1280px) {
-            width: auto; // ★追加：100%指定を解除し、marginによるはみ出しを防ぐ
-            flex-basis: calc(50% - 48px);
-            margin-inline: 24px; // 左右均等に 48px 余白
-        }
+    &__logo-link {
+        display: inline-block;
+        text-decoration: none;
+    }
 
-        // ④ 画面幅 390px 時 → 余白 36px
-        @media screen and (max-width: 390px) {
-            width: auto; // ★追加：100%指定を解除
-            flex-basis: calc(100% - 36px);
-            margin-inline: 18px; // 左右均等に 36px 余白
+    &__logo-img {
+        height: clamp(2rem, 1.85rem + 0.6vw, 2.375rem);
+        width: auto;
+        margin-bottom: var(--space-md);
+    }
+
+    &__contact {
+        font-style: normal;
+        font-size: var(--font-size-xs);
+        line-height: var(--leading-base);
+        opacity: 0.8;
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: opacity var(--transition);
+
+            @media (hover: hover) and (pointer: fine) {
+                &:hover {
+                    opacity: 0.7;
+                }
+            }
         }
     }
 
-    // ⑤ナビゲーション
     &__nav {
-        font-size: 15px; // ⑤文字サイズ15px
-
         &-list {
             display: flex;
             flex-wrap: wrap;
-            gap: var(--space-sm) var(--space-md);
-        }
-    }
+            gap: var(--space-sm) var(--space-xl);
+            max-width: 480px;
 
-    // =====================================
-    // 追加：フッター下部エリア（メタ・オフィス・コピーライト）
-    // =====================================
-    &__bottom {
-    background-color: var(--color-role-line-1);
-        padding-block: var(--space-lg); // 上下余白（ベーストークン活用）
-        padding-inline: calc(var(--space-outer) + var(--space-inner-b));
-        // リンクテキストも基本は白（ホバー時などは必要に応じて）
-        // ▼ 追加：右下の背景画像 ▼
-        background-image: url("../../assets/images/common/footer_bg.svg");
-        background-repeat: no-repeat;
-        background-position: right bottom;
-        // ▲ 追加ここまで ▲
-        a {
-            transition: opacity var(--transition);
-        }
-    }
-
-    // ⑦メタ情報（営業時間・営業日）
-    &__meta {
-        font-size: clamp(0.938rem, 0.842rem + 0.18vw, 1.063rem); // ⑦文字サイズ17px
-        font-weight: var(--weight-bold); // ⑦太字
-        padding-block: var(--space-md);
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-xs);
-
-        @media (max-width: 600px) {
-            &-label {
-                width: 25%; // ★変更（21%から少し余裕を持たせる）
-            }
-            &-content {
-                // ★変更：100%からlabelの幅とgap分を引いて、絶対にはみ出さないように計算
-                width: calc(75% - var(--space-sm));
+            @media (max-width: 834px) {
+                max-width: none;
             }
         }
-
-        &-row {
-            display: flex;
-            gap: var(--space-sm);
-        }
     }
 
-    // ⑧オフィス情報エリア（4列配置）
-    &__offices {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-md);
-        font-size: 16px; // ⑧文字サイズ16px
-        padding-top: var(--space-sm);
-        padding-bottom: var(--space-lg);
-
-        // PC1280 / タブレット幅：5カラム（PC1280_A1-1_top.png / TB_A1-1_top.png 準拠）
-        @media (max-width: 1280px) {
-            row-gap: 43px;
-        }
-
-        // スマホ幅：2カラム（SP_A1_top.png 準拠）
-        @media (max-width: 834px) {
-            row-gap: 43px;
-        }
-
-        @media (max-width: 600px) {
-            gap: var(--space-lg);
-        }
-
-        // 4列分の幅計算（ベースのgridと親和性を持たせる）
-        .footer__office-card {
-            flex: 1 1 calc(25% - var(--space-md) * 3 / 4);
-            min-width: 250px; // レスポンシブ時の崩れ防止崩壊ライン
-        }
-    }
-
-    &__office {
-        &-name {
-            font-weight: var(--weight-bold); // ⑧nameのみ太字
-            margin-bottom: var(--space-xs);
-        }
-
-        &-address,
-        &-tel,
-        &-email {
-            margin-bottom: 0.25rem;
-            opacity: 0.8;
-        }
-
-        &-action {
-            margin-top: var(--space-sm);
-        }
-    }
-
-    // ボタン（交通アクセス）の最低限の装飾
-    &__btn {
-        display: inline-block;
-        padding: var(--space-xxs) var(--space-sm);
-        border: 1px solid var(--color-white);
-        border-radius: var(--radius-full);
+    &__nav-link {
         font-size: var(--font-size-sm);
-        text-align: center;
-        transition:
-            background-color var(--transition),
-            color var(--transition) !important;
+        color: var(--color-white);
+        text-decoration: none;
+        transition: opacity var(--transition-base);
 
-        &:hover {
-            background-color: var(--color-white);
-            color: #0260a8 !important;
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                opacity: 0.7;
+            }
         }
     }
 
-    // ⑨コピーライト
-    &__copyright {
-        padding-top: var(--space-sm);
-        text-align: left; // ⑨左寄せ
-
-        &-text {
-            font-family: "Lato", var(--font-en); // ⑨フォントファミリーLato
-            font-size: 13px; // ⑨13px
-        }
-    }
-
-    &__label {
-        font-size: clamp(0.813rem, 0.669rem + 0.28vw, 1rem);
-        color: #1781e1;
+    // ③SNSアイコン
+    &__sns {
         display: flex;
         align-items: center;
-        gap: 6px;
-        transition: 0.4s;
-        font-family: "Lato", var(--font-en); // ⑨フォントファミリーLato
-
-        &::before {
-            content: "";
-            width: 9px;
-            height: 9px;
-            border-radius: var(--radius-full);
-            background-color: #f66e43;
-            display: inline-block;
-            transition: 0.4s;
-        }
+        gap: var(--space-sm);
+        padding-block: var(--space-xl);
     }
-}
 
-// レスポンシブ用の最低限の微調整（タブレット・スマホ対応）
-@media (max-width: 834px) {
-    .footer {
-        &__top {
-            flex-direction: column;
-            align-items: flex-start;
+    &__sns-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-full);
+        background-color: rgba(255, 255, 255, 0.1);
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 18px 18px;
+        transition: background-color var(--transition-base);
+
+        // アイコン画像は theme/assets/images/common/ 配下（header/nav と共用）
+        &--x {
+            background-image: url("../images/common/icon-x.svg");
         }
-        &__offices {
-            .footer__office-card {
-                flex: 1 1 calc(50% - var(--space-md) / 2);
+
+        &--instagram {
+            background-image: url("../images/common/icon-instagram.svg");
+        }
+
+        &--youtube {
+            background-image: url("../images/common/icon-youtube.svg");
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                background-color: rgba(255, 255, 255, 0.2);
             }
         }
     }
-}
 
-@media (max-width: 600px) {
-    .footer {
-        &__offices {
-            .footer__office-card {
-                flex: 1 1 100%; // スマホでは1列
-            }
-        }
-        &__meta-row {
-            gap: 10px;
-        }
+    // ④コピーライト
+    &__bottom {
+        padding-top: var(--space-md);
+    }
+
+    &__copyright {
+        font-family: "Lato", var(--font-en);
+        font-size: 12px;
+        opacity: 0.7;
     }
 }

@@ -2,18 +2,18 @@
 /**
  * OGP / SNS metaタグ（プラグインなしの簡易版）
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-function skj2026_ogp_tags() {
+function ohmimusicfes2026_ogp_tags() {
     global $post;
 
     $title       = wp_get_document_title();
     $description = get_bloginfo( 'description' );
     $url         = home_url( $_SERVER['REQUEST_URI'] );
-    $image       = skj2026_URI . '/assets/images/ogp-default.jpg';
+    $image       = ohmimusicfes2026_URI . '/assets/images/ogp-default.jpg';
     $type        = 'website';
 
     if ( is_singular() && isset( $post ) ) {
@@ -36,4 +36,4 @@ function skj2026_ogp_tags() {
     echo '<meta name="twitter:card" content="summary_large_image">'                               . "\n";
     echo '<meta name="description" content="'        . esc_attr( $description )             . '">' . "\n";
 }
-add_action( 'wp_head', 'skj2026_ogp_tags' );
+add_action( 'wp_head', 'ohmimusicfes2026_ogp_tags' );

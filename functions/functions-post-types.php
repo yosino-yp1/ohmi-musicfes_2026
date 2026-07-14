@@ -2,7 +2,7 @@
 /**
  * 投稿タイプ・タクソノミー・ウィジェット・抜粋
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -10,11 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 // ============================================================
 // ウィジェットエリア登録
 // ============================================================
-function skj2026_widgets_init() {
+function ohmimusicfes2026_widgets_init() {
     register_sidebar( [
-        'name'          => __( 'サイドバー', 'skj2026' ),
+        'name'          => __( 'サイドバー', 'ohmimusicfes2026' ),
         'id'            => 'sidebar-1',
-        'description'   => __( '記事一覧ページのサイドバー', 'skj2026' ),
+        'description'   => __( '記事一覧ページのサイドバー', 'ohmimusicfes2026' ),
         'before_widget' => '<div class="widget" id="%1$s">',
         'after_widget'  => '</div>',
         'before_title'  => '<h3 class="widget-title">',
@@ -22,29 +22,29 @@ function skj2026_widgets_init() {
     ] );
 
     register_sidebar( [
-        'name'          => __( 'フッターウィジェット', 'skj2026' ),
+        'name'          => __( 'フッターウィジェット', 'ohmimusicfes2026' ),
         'id'            => 'footer-1',
-        'description'   => __( 'フッターエリアのウィジェット', 'skj2026' ),
+        'description'   => __( 'フッターエリアのウィジェット', 'ohmimusicfes2026' ),
         'before_widget' => '<div class="widget" id="%1$s">',
         'after_widget'  => '</div>',
         'before_title'  => '<h3 class="widget-title">',
         'after_title'   => '</h3>',
     ] );
 }
-add_action( 'widgets_init', 'skj2026_widgets_init' );
+add_action( 'widgets_init', 'ohmimusicfes2026_widgets_init' );
 
 // ============================================================
 // 抜粋文字数
 // ============================================================
-function skj2026_excerpt_length( $length ) {
+function ohmimusicfes2026_excerpt_length( $length ) {
     return 80;
 }
-add_filter( 'excerpt_length', 'skj2026_excerpt_length' );
+add_filter( 'excerpt_length', 'ohmimusicfes2026_excerpt_length' );
 
-function skj2026_excerpt_more( $more ) {
+function ohmimusicfes2026_excerpt_more( $more ) {
     return '…';
 }
-add_filter( 'excerpt_more', 'skj2026_excerpt_more' );
+add_filter( 'excerpt_more', 'ohmimusicfes2026_excerpt_more' );
 
 // ============================================================
 // カテゴリー別年別アーカイブ

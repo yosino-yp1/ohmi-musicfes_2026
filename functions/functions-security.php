@@ -2,7 +2,7 @@
 /**
  * セキュリティ強化
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -17,7 +17,7 @@ remove_action( 'wp_head', 'feed_links', 2 );
 remove_action( 'wp_head', 'feed_links_extra', 3 );
 
 // 絵文字スクリプトの完全削除
-function skj2026_disable_emojis() {
+function ohmimusicfes2026_disable_emojis() {
     remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
     remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
     remove_action( 'wp_print_styles', 'print_emoji_styles' );
@@ -26,20 +26,20 @@ function skj2026_disable_emojis() {
     remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );  
     remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
 }
-add_action( 'init', 'skj2026_disable_emojis' );
+add_action( 'init', 'ohmimusicfes2026_disable_emojis' );
 
 // 管理者（Author）ユーザーページの非表示（?author=1 などのアクセスを404へ）
 add_filter( 'author_rewrite_rules', '__return_empty_array' );
-function skj2026_disable_author_archive() {
+function ohmimusicfes2026_disable_author_archive() {
     if ( ! is_admin() && ( isset($_GET['author']) || preg_match('#/author/.+#', $_SERVER['REQUEST_URI']) ) ) {
         wp_redirect( home_url( '/404' ) );
         exit;
     }
 }
-add_action( 'init', 'skj2026_disable_author_archive' );
+add_action( 'init', 'ohmimusicfes2026_disable_author_archive' );
 
 // REST APIの制限（非ログインユーザーのみ投稿一覧、ユーザー情報の取得を無効化）
-function skj2026_filter_rest_endpoints( $endpoints ) {
+function ohmimusicfes2026_filter_rest_endpoints( $endpoints ) {
     // ログイン済みの場合は制限しない（投稿記事詳細が表示されない不具合が発生したため追加 20260609）
     if ( is_user_logged_in() ) {
         return $endpoints;
@@ -50,15 +50,15 @@ function skj2026_filter_rest_endpoints( $endpoints ) {
     if ( isset( $endpoints['/wp/v2/users/(?P<id>[\d]+)'] ) ) unset( $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
     return $endpoints;
 }
-add_filter( 'rest_endpoints', 'skj2026_filter_rest_endpoints', 10, 1 );
+add_filter( 'rest_endpoints', 'ohmimusicfes2026_filter_rest_endpoints', 10, 1 );
 
 // メディアページをnoindexに設定
-function skj2026_add_noindex_attachment() {
+function ohmimusicfes2026_add_noindex_attachment() {
     if ( is_attachment() ) {
         echo '<meta name="robots" content="noindex,follow" >' . "\n";
     }
 }
-add_action( 'wp_head', 'skj2026_add_noindex_attachment' );
+add_action( 'wp_head', 'ohmimusicfes2026_add_noindex_attachment' );
 
 
 // ============================================================
@@ -91,7 +91,7 @@ remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
 remove_action( 'wp_head', 'wp_robots', 1 );
 remove_action( 'wp_head', 'wp_no_robots' ); // 念のため古いフックも解除
 
-function skj2026_custom_wp_robots() {
+function ohmimusicfes2026_custom_wp_robots() {
     $robots = apply_filters( 'wp_robots', [] );
 
     // 「検索エンジンがサイトをインデックスしないようにする」にチェックが入っている場合
@@ -118,4 +118,4 @@ function skj2026_custom_wp_robots() {
     // シングルクォーテーションをダブルクォーテーションに統一し、末尾の /> を > に変更して出力
     echo '<meta name="robots" content="' . esc_attr( $robots_str ) . '">' . "\n";
 }
-add_action( 'wp_head', 'skj2026_custom_wp_robots', 1 );
+add_action( 'wp_head', 'ohmimusicfes2026_custom_wp_robots', 1 );

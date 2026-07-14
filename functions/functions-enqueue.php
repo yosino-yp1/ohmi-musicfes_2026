@@ -26,7 +26,7 @@ function mytheme_enqueue_scripts()
     // 1. Google Fonts（重複を排除し1つに統合）
     wp_enqueue_style(
         'google-fonts',
-        'https://fonts.googleapis.com/css2?family=BIZ+UDPGothic&family=Inter+Tight:wght@100..900&family=Inter:wght@100..900&family=Lato:wght@400;700;900&display=swap',
+        'https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,300..700;1,300..700&family=Zen+Kaku+Gothic+Antique:wght@300;400;500;700;900&display=swap',
         [],
         null
     );
@@ -74,23 +74,23 @@ function mytheme_enqueue_scripts()
     // 5. テーマ固有のJS（jQuery依存）
 wp_enqueue_script(
     'mytheme-main',
-    skj2026_URI . '/assets/js/main.js',
+    ohmimusicfes2026_URI . '/assets/js/main.js',
     ['jquery'],
     filemtime(get_template_directory() . '/assets/js/main.js'),
     true
 );
 wp_enqueue_script(
     'mytheme-common',
-    skj2026_URI . '/assets/js/common.js',
+    ohmimusicfes2026_URI . '/assets/js/common.js',
     ['jquery'],
-    skj2026_VERSION,
+    ohmimusicfes2026_VERSION,
     true
 );
 
 // ★ ここに追加する
 wp_enqueue_script(
     'mytheme-header-menu',
-    skj2026_URI . '/assets/js/header_menu.js',
+    ohmimusicfes2026_URI . '/assets/js/header_menu.js',
     ['jquery'],
     filemtime(get_template_directory() . '/assets/js/header_menu.js'),
     true
@@ -98,7 +98,7 @@ wp_enqueue_script(
 
 wp_enqueue_script(
     'mytheme-home-slider',
-    skj2026_URI . '/assets/js/home_slider.js',
+    ohmimusicfes2026_URI . '/assets/js/home_slider.js',
     ['jquery', 'swiper-script'], // Swiper依存なら追加
     filemtime(get_template_directory() . '/assets/js/home_slider.js'),
     true
@@ -106,9 +106,9 @@ wp_enqueue_script(
 
 //    wp_enqueue_script(
 //        'mytheme-header',
-//        skj2026_URI . '/assets/js/header.js',
+//        ohmimusicfes2026_URI . '/assets/js/header.js',
 //        ['jquery'],
-//        skj2026_VERSION,
+//        ohmimusicfes2026_VERSION,
 //        true
 //    );
 

@@ -5,7 +5,7 @@
  * - テーマサポート
  * - コンテンツ幅
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -13,19 +13,19 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 // ============================================================
 // 定数定義
 // ============================================================
-define( 'skj2026_VERSION', '1.0.0' );
-define( 'skj2026_DIR',     get_template_directory() );
-define( 'skj2026_URI',     get_template_directory_uri() );
+define( 'ohmimusicfes2026_VERSION', '1.0.0' );
+define( 'ohmimusicfes2026_DIR',     get_template_directory() );
+define( 'ohmimusicfes2026_URI',     get_template_directory_uri() );
 
 
 // ============================================================
 // テーマサポート
 // ============================================================
-function skj2026_setup() {
+function ohmimusicfes2026_setup() {
     // --------------------------------------------------------
     // 翻訳サポート（/wp-content/languages/themes から優先読み込み）
     // --------------------------------------------------------
-    $domain = 'skj2026'; // テキストドメイン名
+    $domain = 'ohmimusicfes2026'; // テキストドメイン名
     $locale = determine_locale(); // 現在表示しているサイトの言語を取得
     $mofile = WP_LANG_DIR . '/themes/' . $domain . '-' . $locale . '.mo';
 
@@ -75,13 +75,13 @@ function skj2026_setup() {
         'script',
     ] );
 
-    // ナビゲーションメニュー登録（テキストドメインをskj2026に統一）
+    // ナビゲーションメニュー登録（テキストドメインをohmimusicfes2026に統一）
     register_nav_menus( [
-        'footer'   => __( 'フッターナビゲーション', 'skj2026' ),
-        'footer_2' => __( 'フッターナビゲーション2', 'skj2026' ),
+        'footer'   => __( 'フッターナビゲーション', 'ohmimusicfes2026' ),
+        'footer_2' => __( 'フッターナビゲーション2', 'ohmimusicfes2026' ),
     ] );
 }
-add_action( 'after_setup_theme', 'skj2026_setup' );
+add_action( 'after_setup_theme', 'ohmimusicfes2026_setup' );
 
 
 // ============================================================
@@ -94,11 +94,11 @@ add_filter( 'big_image_size_threshold', '__return_false' );
 add_filter( 'wp_sitemaps_enabled', '__return_false' );
 
 // ギャラリーのリンク先をデフォルトで「メディアファイル」に変更
-function skj2026_image_gallery_default_link( $settings ) {
+function ohmimusicfes2026_image_gallery_default_link( $settings ) {
     $settings['galleryDefaults']['link'] = 'file';
     return $settings;
 }
-add_filter( 'media_view_settings', 'skj2026_image_gallery_default_link' );
+add_filter( 'media_view_settings', 'ohmimusicfes2026_image_gallery_default_link' );
 
 // 画像の挿入タグを単純化（srcsetとsizesの削除）
 add_filter( 'wp_calculate_image_sizes', '__return_false', 99 );
@@ -110,7 +110,7 @@ add_filter( 'wp_get_attachment_image_attributes', function( $attr ) {
 }, 10, 1 );
 
 // カスタムフィールドのクラス名を body_class に追加
-function skj2026_add_custom_body_class( $classes ) {
+function ohmimusicfes2026_add_custom_body_class( $classes ) {
     if ( is_page() ) {
         $custom_class = get_post_meta( get_the_ID(), 'body_class', true );
         if ( ! empty( $custom_class ) ) {
@@ -119,4 +119,4 @@ function skj2026_add_custom_body_class( $classes ) {
     }
     return $classes;
 }
-add_filter( 'body_class', 'skj2026_add_custom_body_class' );
+add_filter( 'body_class', 'ohmimusicfes2026_add_custom_body_class' );

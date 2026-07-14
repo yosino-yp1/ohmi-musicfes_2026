@@ -22,12 +22,12 @@
 // ============================================================
 //   ① メニュー登録
 // ============================================================
-function skj2026_register_menus() {
+function ohmimusicfes2026_register_menus() {
   register_nav_menus( array(
     'globalNavi' => 'グローバルナビゲーション',
   ));
 }
-add_action( 'after_setup_theme', 'skj2026_register_menus' );
+add_action( 'after_setup_theme', 'ohmimusicfes2026_register_menus' );
 
 
 // ============================================================
@@ -207,7 +207,7 @@ class SP_Walker_Nav extends Walker_Nav_Menu {
 //   ④ メニュー description をAdmin UIで有効化
 //   （デフォルトでは非表示のため、有効化することで管理画面から入力可能にする）
 // ============================================================
-function skj2026_menu_description( $item_output, $item, $depth, $args ) {
+function ohmimusicfes2026_menu_description( $item_output, $item, $depth, $args ) {
   // Walker側で処理するためここでは不要
   return $item_output;
 }

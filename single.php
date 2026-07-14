@@ -11,7 +11,6 @@ get_header();
   <?php /* Page Header */ ?>
   <div class="page-header is-empty">
     <?php /* ② 背景画像エリア（48pxの高さになります） */ ?>
-    <div class="page-header__bg"></div>
     <?php /* ③ タイトルの文字が入る部分（空にすることで高さを0にし、非表示にします） */ ?>
     <div class="page-header__container"></div>
     <?php /* ④ ナビゲーションエリア */ ?>
@@ -33,22 +32,13 @@ get_header();
       <article class="news-single">
       
         <?php /* ① 記事タイトル */ ?>
-        <p class="page-header__label">NEWS</p>
+        <p class="page-header__label">News</p>
         <span class="page-header__meta-divider" aria-hidden="true"></span>
         <h1 class="news-single__title">
           <?php the_title(); ?>
           <?php /* 改ページ対応 */ ?>
           <?php if ( $multipage ) : ?>
           <span class="news-single__page-count">(<?php echo (int) $page; ?>/<?php echo (int) $numpages; ?>)</span>
-          <?php endif; ?>
-          <?php /* ② NEWアイコン：公開日時が7日以内の場合に表示 */ ?>
-          <?php
-          $days = 7;
-          $today = date_i18n('U');
-          $entry_date = get_the_time('U');
-          $kikan = date('U', ($today - $entry_date)) / 86400;
-          if ( $kikan < $days ) : ?>
-            <span class="news-list__new-badge font-bold">NEW</span>
           <?php endif; ?>
         </h1>
 
@@ -91,12 +81,12 @@ get_header();
           <?php endif; ?>
         </div>
 
-        <?php /* アイキャッチ画像（改ページ2ページ目以降は非表示） 
+        <?php /* ⑥ アイキャッチ画像（改ページ2ページ目以降は非表示） */ ?>
         <?php if ( has_post_thumbnail() && ( ! $multipage || $page === 1 ) ) : ?>
         <figure class="news-single__thumbnail">
-          <?php the_post_thumbnail( 'large', [ 'alt' => get_the_title() . 'のサムネイル画像' ] ); ?>
+          <?php the_post_thumbnail( 'large', array( 'alt' => get_the_title() . 'のサムネイル画像' ) ); ?>
         </figure>
-        <?php endif; ?> */ ?>
+        <?php endif; ?>
 
         <div class="entry-content">
           <?php

@@ -1,12 +1,12 @@
 <?php
 /**
  * テンプレートタグ・ユーティリティ関数
- * - skj2026_breadcrumb()
- * - skj2026_reading_time()
- * - skj2026_site_logo()
- * - skj2026_pagination()
+ * - ohmimusicfes2026_breadcrumb()
+ * - ohmimusicfes2026_reading_time()
+ * - ohmimusicfes2026_site_logo()
+ * - ohmimusicfes2026_pagination()
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -14,9 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * パンくずリストを出力する
  */
-function skj2026_breadcrumb() {
+function ohmimusicfes2026_breadcrumb() {
     $separator = '<span class="breadcrumb__sep">›</span>';
-    $home_text = __( 'ホーム', 'skj2026' );
+    $home_text = __( 'ホーム', 'ohmimusicfes2026' );
     $output    = '<nav class="breadcrumb" aria-label="パンくずリスト">';
     $output   .= '<a href="' . home_url() . '">' . esc_html( $home_text ) . '</a>';
 
@@ -145,7 +145,7 @@ function skj2026_breadcrumb() {
      --------------------------------*/
     elseif ( is_search() ) {
         $add_sep();
-        $output .= '<span>' . sprintf( __( '「%s」の検索結果', 'skj2026' ), get_search_query() ) . '</span>';
+        $output .= '<span>' . sprintf( __( '「%s」の検索結果', 'ohmimusicfes2026' ), get_search_query() ) . '</span>';
     }
 
     /*--------------------------------
@@ -166,18 +166,18 @@ function skj2026_breadcrumb() {
 /**
  * 読了時間を返す
  */
-function skj2026_reading_time() {
+function ohmimusicfes2026_reading_time() {
     $content    = get_post_field( 'post_content', get_the_ID() );
     $word_count = mb_strlen( strip_tags( $content ) );
     $minutes    = max( 1, (int) ceil( $word_count / 500 ) ); // 日本語: 500字/分
-    return $minutes . __( '分で読めます', 'skj2026' );
+    return $minutes . __( '分で読めます', 'ohmimusicfes2026' );
 }
 
 
 /**
  * カスタムロゴまたはサイト名を出力する
  */
-function skj2026_site_logo() {
+function ohmimusicfes2026_site_logo() {
     if ( has_custom_logo() ) {
         the_custom_logo();
     } else {

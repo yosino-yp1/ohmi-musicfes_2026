@@ -115,11 +115,8 @@
     }
   }
 
-  &__heading {
-    color: var(--color-white);
-  }
-
-  // ラベルと親ページタイトルを内包する横並びのコンテナ
+  // 見出し本体のスタイルは下部の &__heading にまとめています
+  // （.c-section-head__title と対になる、page-header 側のタイトル定義）
   &__meta {
     display: flex;
     align-items: center;
@@ -127,10 +124,13 @@
   }
 
   // SERVICE などの英語ラベル
+  // ※ _base.scss の .c-section-head__label と同じ構造（flex / gap / ドット装飾）に統一。
+  //   page-header は写真背景上に表示されるため、文字色（白）と
+  //   可変フォントサイズのみ独自に上書きしています。
   &__label {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    color: #ffffff;
+    gap: 6px;
     font-family: 'Lato', sans-serif;
     font-weight: 500; // medium
     line-height: 1;
@@ -138,15 +138,14 @@
     // フォントサイズ可変指定 (1280px以上: 16px / 834px〜1279px: 13px→16px / 834px以下: 13px)
     font-size: clamp(0.8125rem, calc(0.8125rem + (16 - 13) * ((100vw - 52.125rem) / (79.9375 - 52.125))), 1rem);
 
-    // 前方に配置する円形のアイコン
+    // 前方に配置する円形のアイコン（.c-section-head__label と同じ brand-400 のドットに統一）
     &::before {
       content: "";
       display: inline-block;
       width: 9px;
       height: 9px;
-      background-color: #f66e43;
-      border-radius: 50%;
-      margin-right: 9px;
+      background-color: var(--color-brand-400);
+      border-radius: var(--radius-full);
       flex-shrink: 0;
     }
   }
@@ -172,12 +171,16 @@
     font-size: clamp(0.8125rem, calc(0.8125rem + (15 - 13) * ((100vw - 52.125rem) / (79.9375 - 52.125))), 0.9375rem);
   }
 
+  // ページタイトル本体（archive.php 等で使用）
+  // ※ .c-section-head__title と役割は同じですが、任意の日本語タイトルを
+  //   表示できるよう欧文専用の var(--font-en) ではなく "IBM Plex Sans JP" を
+  //   採用し、写真背景上での視認性のため大きめの可変フォントサイズを
+  //   個別に設定しています（意図的な差分）。太さ・余白の考え方は共通です。
   &__heading {
     display: block; // 改行して表示
     margin-top: 16px; // 上の行（page-header__meta等）との余白
-    color: #fff; // 文字色：白
     font-family: "IBM Plex Sans JP", sans-serif; // フォントファミリー
-    font-weight: 400; // 文字の太さ：regular
+    font-weight: var(--weight-normal); // 文字の太さ：regular
     line-height: 1.3; // 視認性・デザインに合わせた適切な行高（必要に応じて調整してください）
 
     // 1920px〜 ： 52px 固定
@@ -235,7 +238,6 @@
     bottom: 0; // 通常時（ナビあり）はラッパーの底（100%）まで自動で伸びる
     right: 0;
     left: max(var(--space-outer), calc(50% - (var(--width-1920) / 2) + var(--space-outer)));
-    background-color: var(--color-surface-muted);
     border-bottom-left-radius: 16px;
     z-index: -1;
     height: auto;
@@ -399,7 +401,6 @@
 .section {
   position: relative;
   width: 100%;
-  background: #fff;
   padding: 2em 0;
 }
 

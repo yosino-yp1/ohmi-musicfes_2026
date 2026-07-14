@@ -19,7 +19,7 @@ add_action( 'after_setup_theme', function() {
 } );
 
 // TinyMCE Advancedの設定（フォントサイズ変更と表のスタイル自動付与防止）
-function skj2026_customize_tinymce_settings( $mceInit ) {
+function ohmimusicfes2026_customize_tinymce_settings( $mceInit ) {
     $mceInit['fontsize_formats'] = "小さい(S)=75% 普通(M)=100% やや大きい(L)=125% 大きい(XL)=150%";
     
     $invalid_style = [
@@ -33,4 +33,4 @@ function skj2026_customize_tinymce_settings( $mceInit ) {
 
     return $mceInit;
 }
-add_filter( 'tiny_mce_before_init', 'skj2026_customize_tinymce_settings', 5 );
+add_filter( 'tiny_mce_before_init', 'ohmimusicfes2026_customize_tinymce_settings', 5 );

@@ -10,7 +10,7 @@ $header-height-sp: 63px;
 
 .header {
   // ①ロゴ（.header__inner）は通常フローのまま追従させない
-  //  ②ナビ＋ハンバーガー（.header__nav-fixed）だけを position:fixed で追従させる
+  //  ②ナビ＋ハンバーガー＋SNS（.header__nav-fixed）だけを position:fixed で追従させる
   position: relative;
   width: 100%;
   z-index: var(--z-index-base);
@@ -20,7 +20,6 @@ $header-height-sp: 63px;
     align-items: center;
     height: $header-height;
     padding-inline: var(--space-outer);
-    background-color: var(--color-role-site-back);
 
     @media screen and (max-width: 768px) {
       height: $header-height-sp;
@@ -50,15 +49,21 @@ $header-height-sp: 63px;
   }
 
   /* ==========================================================================
-     ナビ＋ハンバーガー：ここだけスクロールに合わせて常時追従（固定）
+     ナビ＋ハンバーガー＋SNS：ここだけスクロールに合わせて常時追従（固定）
+     ※ z-indexは .nav（メニュー展開パネル／var(--z-index-overlay)）より必ず
+       手前に来るよう var(--z-index-toast) を指定。
+       これによりメニュー展開中も閉じるボタン（ハンバーガー）が
+       常にクリック可能な状態を維持する。
      ========================================================================== */
   &__nav-fixed {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    z-index: 0;
-    transition: box-shadow var(--transition-base), background-color var(--transition-base);
+    z-index: var(--z-index-toast);
+    transition:
+      box-shadow var(--transition-base),
+      background-color var(--transition-base);
   }
 
   &__nav-fixed-inner {
@@ -72,9 +77,6 @@ $header-height-sp: 63px;
       height: $header-height-sp;
     }
   }
-
-  
-  
 
   /* ==========================================================================
      PC専用：常設ナビ＋チケットボタン（768px以下では非表示。ハンバーガーに集約）
@@ -141,7 +143,9 @@ $header-height-sp: 63px;
     color: var(--color-role-text);
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color var(--transition-base), color var(--transition-base);
+    transition:
+      background-color var(--transition-base),
+      color var(--transition-base);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
@@ -152,8 +156,22 @@ $header-height-sp: 63px;
   }
 
   /* ==========================================================================
-     ハンバーガーメニュー（PC／SP共通。開閉で3本線 → ×に変形）
+     ハンバーガー＋SNS：1つの縦並びブロックにまとめ、常に手前に表示
+     （補足_header.png 準拠：ハンバーガーの直下にSNSアイコンを常設）
      ========================================================================== */
+  &__toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-left: var(--space-lg);
+
+    @media screen and (max-width: 768px) {
+      margin-left: var(--space-sm);
+    }
+  }
+
+  /* ハンバーガーメニュー（PC／SP共通。開閉で3本線 → ×に変形／同じボタンが閉じるボタンを兼ねる） */
   &__hamburger {
     position: relative;
     flex-shrink: 0;
@@ -165,22 +183,18 @@ $header-height-sp: 63px;
     width: 32px;
     height: 32px;
     padding: 0;
-    margin-left: var(--space-lg);
     background: none;
     border: none;
     cursor: pointer;
-    z-index: 1; // メニュー展開時も常に手前で操作できるように
-
-    @media screen and (max-width: 768px) {
-      margin-left: var(--space-sm);
-    }
 
     &-line {
       display: block;
       width: 24px;
       height: 1px;
       background-color: var(--color-role-text);
-      transition: transform var(--transition-base), opacity var(--transition-base);
+      transition:
+        transform var(--transition-base),
+        opacity var(--transition-base);
     }
 
     &.is-active {
@@ -199,12 +213,46 @@ $header-height-sp: 63px;
       }
     }
   }
+
+  /* SNSアイコン：ハンバーガーの下に常設表示（PCのみ。SPはメニュー内の .nav__sns に集約） */
+  &__sns {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+
+    @media screen and (max-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__sns-link {
+    display: block;
+    width: 20px;
+    height: 20px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+
+    // アイコン画像は theme/assets/images/common/ 配下に用意して差し替えてください
+    &--x {
+      background-image: url("../images/common/icon-x.svg");
+    }
+
+    &--instagram {
+      background-image: url("../images/common/icon-instagram.svg");
+    }
+
+    &--youtube {
+      background-image: url("../images/common/icon-youtube.svg");
+    }
+  }
 }
 
 /* ==========================================================================
    Global Navigation Panel (.nav)
    ハンバーガー展開時の全画面メニュー（PC_menu.png／SP_menu.png準拠）
-   PC：左にビジュアル／右に2カラムリンク一覧＋お問い合わせ
+   PC：左に半透明の黒オーバーレイ／右に2カラムリンク一覧＋お問い合わせ
    SP：1カラムリンク一覧＋SNS＋お問い合わせ
    ========================================================================== */
 .nav {
@@ -214,13 +262,15 @@ $header-height-sp: 63px;
   height: 100%;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  background-color: var(--color-role-back-2);
   z-index: var(--z-index-overlay);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-8px);
-  transition: opacity var(--transition-base), visibility var(--transition-base), transform var(--transition-base);
+  transition:
+    opacity var(--transition-base),
+    visibility var(--transition-base),
+    transform var(--transition-base);
 
   // JS（common.js）が #js-nav に付与する想定のクラス
   &.is-open {
@@ -241,13 +291,16 @@ $header-height-sp: 63px;
   }
 
   /* ==========================================================================
-     PC専用：左側ビジュアル（SPでは非表示）
+     PC専用：左側の半透明の黒オーバーレイ（SPでは非表示）
+     ※ 画像は使用せず、black overlay（opacity 0.4〜0.6程度）のみで表現。
+       メニュー本文（.nav__body）より必ず背面に配置する。
      ========================================================================== */
   &__visual {
     position: relative;
     flex: 0 0 30%;
-    background-color: var(--color-neutral-900);
+    background-color: rgba(0, 0, 0, 0.5);
     overflow: hidden;
+    z-index: 0; // .nav__body（前面のメニュー内容）より必ず背面に配置
 
     @media screen and (max-width: 768px) {
       display: none;
@@ -267,26 +320,17 @@ $header-height-sp: 63px;
     }
   }
 
-  &__visual-img {
-    width: 100%;
-    height: 100%;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.6;
-    }
-  }
-
   /* ==========================================================================
      右側（SPでは全体）：リンク一覧・SNS・お問い合わせ
      ========================================================================== */
   &__body {
+    position: relative;
+    z-index: 1; // オーバーレイ（.nav__visual）より必ず前面に配置
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     padding: var(--space-3xl) var(--space-2xl);
+    background-color: var(--color-role-back-2);
 
     @media screen and (max-width: 768px) {
       padding: var(--space-lg) var(--space-outer) var(--space-3xl);
@@ -358,7 +402,7 @@ $header-height-sp: 63px;
     white-space: nowrap;
   }
 
-  /* SNS：SP／Tablet専用（PCはヘッダー外の常設アイコンと重複するため非表示） */
+  /* SNS：SP／Tablet専用（PCはヘッダー常設の .header__sns と重複するため非表示） */
   &__sns {
     display: none;
 
@@ -445,4 +489,8 @@ $header-height-sp: 63px;
 /* メニュー展開中は背面スクロールを止める（common.js が body.is-open を付与する想定） */
 body.is-open {
   overflow: hidden;
+}
+
+.header__toggle {
+    z-index: 99999999999999999999999999999 !important;
 }

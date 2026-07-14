@@ -51,18 +51,6 @@
   margin-right: 2px;
 }
 
-// NEWバッジ（一覧/詳細で共通・フォントサイズのみ差分）
-@mixin news-new-badge($font-size: 12px) {
-  display: inline-block;
-  vertical-align: 15%;
-  font-family: 'Segoe UI', sans-serif;
-  font-size: $font-size;
-  color: #1d4254;
-  background-color: #fcef3b;
-  border-radius: var(--radius-full);
-  padding: 0 0.75em;
-}
-
 // 丸型の矢印ボタン共通土台（ページ送り/記事ナビで共通）
 @mixin news-arrow-circle($size: 48px, $icon-size: 24px) {
   display: inline-flex;
@@ -84,6 +72,21 @@
   background-color: #405C6A;
   border-color: #405C6A;
   background-image: url('../images/common/link_arrow_white.svg');
+}
+
+/* ------------------------------------------------------------
+   お知らせ一覧ページ：ページヘッダー配色
+   ※背景画像を使わないフラットな配色のため、共通コンポーネントの
+     白文字（画像背景前提）を上書き。.category-sectionの兄弟要素の
+     ため、ここではトップレベルで定義。
+   ------------------------------------------------------------ */
+.page-header--news {
+  .page-header__label {
+    color: #4D616A;
+  }
+  .page-header__heading {
+    color: #1D4254;
+  }
 }
 
 /* ------------------------------------------------------------
@@ -441,8 +444,16 @@
 
       /* 📌 全体ホバー時のアクション連動 */
       &:hover {
-        /* 下線伸びる */
+        /* 背景を白に */
+        background-color: var(--color-white);
+        /* 下線伸びる（カード下部のライン） */
         &::before { width: 100%; }
+        /* 記事タイトルに下線 */
+        .news-list__link {
+          text-decoration: underline;
+          text-decoration-thickness: 1px;
+          text-underline-offset: 3px;
+        }
         /* アイキャッチ画像のズームイン */
         .news-list__image { transform: scale(1.05); } /* 1.2から少し自然な1.05へ調整 */
         /* common.jsで自動付与されたアイコンの通り抜けアニメーション */
@@ -584,9 +595,16 @@
       }
     }
 
-    /* NEWバッジのスタイル */
-    &__new-badge {
-      @include news-new-badge(12px);
+    /* 本文抜粋 */
+    &__excerpt {
+      margin: 0;
+      color: #4D616A;
+      font-size: var(--font-size-sm);
+      line-height: var(--leading-normal);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
 
     /* アイキャッチ画像 */
@@ -663,7 +681,7 @@
       .nextpostslink {
         position: absolute;
         @include news-arrow-circle(48px, 24px);
-        background-image: url('../images/common/link_arrow_blue.svg');
+        background-image: url('../images/common/link_arrow.svg');
         font-size: 0; /* 元のテキスト（« や »）を隠す処理 */
         line-height: 0;
         
@@ -729,12 +747,6 @@
     
     @media (max-width: 768px) {
       font-size: 24px;
-    }
-
-    /* ② NEWバッジのスタイル（一覧ページから流用） */
-    .news-list__new-badge {
-      @include news-new-badge(14px);
-      margin-left: 0.5em; /* タイトルとの間に少し余白を設ける */
     }
   }
 
@@ -807,12 +819,13 @@
     }
   }
 
-  /* アイキャッチ画像 
-  .news-single__thumbnail img{
+  /* アイキャッチ画像 */
+  .news-single__thumbnail img {
     display: block;
+    width: 100%;
     border-radius: var(--radius-md);
     margin: auto auto var(--space-xl);
-  } */
+  }
 
   /* ⑦ 記事ナビゲーション */
   .news-single-nav {
@@ -861,7 +874,7 @@
     &__prev a {
       &::before {
         content: "";
-        background-image: url('../images/common/link_arrow_blue.svg');
+        background-image: url('../images/common/link_arrow.svg');
         transform: scaleX(-1);
       }
       &::after { display: none; }
@@ -876,7 +889,7 @@
       &::before { display: none; }
       &::after {
         content: "";
-        background-image: url('../images/common/link_arrow_blue.svg');
+        background-image: url('../images/common/link_arrow.svg');
       }
 
       &:hover::after {

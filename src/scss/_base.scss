@@ -707,6 +707,127 @@ a {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0;
 }
 
+// ==  5-A. c-section-head（セクション共通見出し） ================
+/**
+ * サイト内の各セクション見出し（ラベル＋タイトル）を統一するための
+ * グローバルコンポーネント。front-page.php の news__head を基準デザインとし、
+ * About / Partners / Access など他セクションや、一覧ページ（archive.php 等）の
+ * ページタイトルでも同一の見た目で再利用できるようにしています。
+ *
+ * ・見出しレベル（h2 / h3）に依存せずクラスにスタイルを適用するため、
+ *   ページごとに適切なタグ（トップページ：h3 / その他ページ：h2 等）を
+ *   自由に選択できます。
+ * ・label / title とも color: inherit のため、明るい背景・暗い背景いずれの
+ *   セクションでも親要素側の文字色設定にそのまま追従します。
+ */
+.c-section-head {
+  margin-bottom: var(--space-lg);
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 var(--space-xs);
+    font-size: 16px;
+    font-family: "Lato", sans-serif;
+    color: inherit;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: var(--radius-full);
+      background-color: var(--color-brand-400);
+      flex-shrink: 0;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-size: clamp(4.5rem, 4.118rem + 1.57vw, 6rem);
+    font-weight: var(--weight-normal);
+    line-height: 1;
+    color: inherit;
+    font-family: var(--font-en);
+
+    @media (max-width: 834px) {
+      // font-size: 33px;
+    }
+  }
+}
+.c-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+
+  // テキスト部分：アンダーラインアニメーション用設定
+  &__text {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 2px;
+
+    // ホバー時のアンダーライン（初期状態は X軸スケール0 で非表示）
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  }
+
+  // 矢印アイコンの背景サークル
+  &__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-full, 9999px);
+    background-color: var(--color-role-btn, #111);
+    border: 1px solid var(--color-role-btn, #111);
+    color: var(--color-surface-light, #fff);
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+
+    // CSSで描画する矢印（「>」形状）
+    &::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      margin-left: -2px; // 中央寄せの微調整
+      border-top: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform 0.3s ease;
+    }
+  }
+
+  // --- ホバー時の挙動 ---
+  &:hover {
+    // 1. テキストのアンダーラインを左から右へ展開
+    .c-link-arrow__text::after {
+      transform: scaleX(1);
+    }
+
+    // 2. 矢印サークルの背景を透明化し、色をメインカラーに変更
+    .c-link-arrow__icon {
+      background-color: transparent;
+      color: var(--color-role-btn, #111);
+      border-color: var(--color-role-btn, #111);
+
+    }
+  }
+}
 
 // ============================================================
 // [LAYER 6] UTILITIES — 単機能クラス

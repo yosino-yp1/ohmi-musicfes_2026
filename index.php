@@ -3,7 +3,7 @@
 /**
  * メインインデックステンプレート（固定ページ・フォールバック用）
  *
- * @package skj2026
+ * @package ohmimusicfes2026
  */
 get_header();
 ?>
@@ -63,16 +63,16 @@ get_header();
     ?>
     <div class="page-header page-header--no-image">
       <div class="container">
-        <h1 class="page-header__title"><?php esc_html_e('記事が見つかりませんでした', 'skj2026'); ?></h1>
+        <h1 class="page-header__title"><?php esc_html_e('記事が見つかりませんでした', 'ohmimusicfes2026'); ?></h1>
       </div>
     </div>
 
     <section class="page404">
       <div class="container">
         <div class="entry-content">
-          <p class="not-found__desc"><?php esc_html_e('お探しのキーワード、またはカテゴリーに該当する記事はありません。別のキーワードでお試しください。', 'skj2026'); ?></p>
+          <p class="not-found__desc"><?php esc_html_e('お探しのキーワード、またはカテゴリーに該当する記事はありません。別のキーワードでお試しください。', 'ohmimusicfes2026'); ?></p>
           <p class="btnB is-dark">
-            <a href="<?php echo esc_url(home_url('/')); ?>" class="btn btn--primary"><?php esc_html_e('ホームへ戻る', 'skj2026'); ?></a>
+            <a href="<?php echo esc_url(home_url('/')); ?>" class="btn btn--primary"><?php esc_html_e('ホームへ戻る', 'ohmimusicfes2026'); ?></a>
           </p>
         </div>
       </div>

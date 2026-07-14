@@ -70,7 +70,7 @@ jQuery(function ($) {
       if ($this.attr('target') !== '_blank') {
         // ニュースリスト内、または該当クラスを持つリンクのみに限定
         if ($this.closest('.card__title').length > 0 || $this.hasClass('news-list__link')) {
-          $this.append('<img src="' + iconBase + 'link_arrow_blue' + suffix + '" alt="サイト内リンク" class="icon">');
+          $this.append('<img src="' + iconBase + 'link_arrow' + suffix + '" alt="サイト内リンク" class="icon">');
         }
       }
     }
@@ -124,7 +124,7 @@ jQuery(function ($) {
       $this
         .addClass('default-link link-icon')
         .append(
-          '<span class="icon-circle"><img src="' + iconBase + 'link_arrow_blue' + suffix + '" alt="サイト内リンク" class="icon"></span>'
+          '<span class="icon-circle"><img src="' + iconBase + 'link_arrow' + suffix + '" alt="サイト内リンク" class="icon"></span>'
         );
     }
   });
